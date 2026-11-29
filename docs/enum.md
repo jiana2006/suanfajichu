@@ -135,3 +135,119 @@ bool cmp(node x,node y){
 }
 sort(a.begin(),a.end(),cmp);
 ```
+
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CF886A ACM ICPC</title>
+</head>
+<body>
+
+  <h1>CF886A ACM ICPC</h1>
+
+  <p>
+    原题链接：
+    <a href="https://codeforces.com/problemset/problem/886/A">Codeforces 886A</a>
+  </p>
+  <p>
+    提交入口：
+    <a href="https://codeforces.com/problemset/submit/886/A">前往 Codeforces 提交</a>
+  </p>
+
+  <h2>题目描述</h2>
+  <p>
+    在一所规模虽小但极具自豪感的高中里，学生们决定赢得 ACM ICPC。
+    为了实现这个目标，需要尽可能多地组建三人队伍。
+    但由于仅有 6 名学生希望参赛，因此决定恰好组建两支队伍。
+  </p>
+  <p>
+    在一次模拟赛后，第 <var>i</var> 位参赛者获得了分数
+    <var>a</var><sub>i</sub>。
+    一支队伍的分数定义为该队成员分数之和。
+    校方希望知道是否有可能将这六名学生分为两支分数相等的队伍。
+    你的任务就是回答这个问题。
+  </p>
+
+  <h2>输入格式</h2>
+  <p>
+    一行包含六个整数
+    <var>a</var><sub>1</sub>, <var>a</var><sub>2</sub>, <var>a</var><sub>3</sub>,
+    <var>a</var><sub>4</sub>, <var>a</var><sub>5</sub>, <var>a</var><sub>6</sub>
+    （0 ≤ <var>a</var><sub>i</sub> ≤ 1000），表示每位参赛者的得分。
+  </p>
+
+  <h2>输出格式</h2>
+  <p>
+    如果可以将参赛者分成两支总分相等的队伍，输出 <code>YES</code>；
+    否则输出 <code>NO</code>。
+    答案不区分大小写（如 <code>YeS</code> 和 <code>yes</code> 均为合法的表示
+    <code>YES</code>）。
+  </p>
+
+  <h2>输入输出样例 1</h2>
+
+  <h3>输入</h3>
+  <pre><code>1 3 2 1 2 1</code></pre>
+
+  <h3>输出</h3>
+  <pre><code>YES</code></pre>
+
+  <h2>输入输出样例 2</h2>
+
+  <h3>输入</h3>
+  <pre><code>1 1 1 1 1 99</code></pre>
+
+  <h3>输出</h3>
+  <pre><code>NO</code></pre>
+
+  <h2>说明与提示</h2>
+  <p>
+    在第一个样例中，第一支队伍可以由第 1、第 2 和第 6 位参赛者组成，
+    第二支队伍由第 3、第 4 和第 5 位参赛者组成：
+    两队分数分别为 1 + 3 + 1 = 2 + 1 + 2 = 5。
+  </p>
+  <p>
+    在第二个样例中，第 6 位参赛者的分数过高：
+    他的队伍总分必然会更大，无法使两队分数相等。
+  </p>
+
+</body>
+</html>
+
+```cpp title="cf886A.cpp"
+#include<bits/stdc++.h>
+using namespace std;
+
+int main(){
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+
+    vector<int> a(6);
+    int sum = 0;
+
+    for(int i = 0; i < 6; i++){
+        cin >> a[i];
+        sum += a[i];
+    }
+
+    for(int i = 0; i < 6; i++){
+        for(int j = i + 1; j < 6; j++){
+            for(int k = j + 1; k < 6; k++){
+                int s = a[i] + a[j] + a[k];
+                if(2 * s == sum){
+                    cout << "YES" << endl;
+                    return 0;
+                }
+            }
+        }
+    }
+
+    cout << "NO" << endl;
+    return 0;
+}
+
+```
