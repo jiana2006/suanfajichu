@@ -2599,6 +2599,63 @@ int main(){
 </head>
 <body>
 
+```cpp title="选课.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+#define endl "\n"
+
+const int N = 305;
+const int M = 2 * N;
+int h[N], nxt[M], to[M], cnt;
+int n, m;
+int val[N];
+int dp[N][N];
+int sz[N];
+int re = 0;
+void add(int a, int b){
+	to[cnt] = b;
+	nxt[cnt] = h[a];
+	h[a] = cnt ++;
+}
+
+void dfs(int u){
+	dp[u][1] = val[u];
+	sz[u] = 1;
+	for (int i = h[u]; i != -1; i = nxt[i]){
+		int v = to[i];
+		dfs(v);	
+	
+		for (int j = min(m + 1, sz[u]); j >= 1; j--){
+			for (int k = 1; k <= sz[v] && j + k <= m + 1; k++){
+				dp[u][j + k] = max(dp[u][j + k], dp[u][j] + dp[v][k]);
+			}
+		}
+		sz[u] += sz[v];
+	}
+}
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+
+	cin >> n >> m;
+	cnt = 0; memset(h, -1, sizeof(h));
+	
+	for (int i = 1; i <= n; i++){
+		int a;
+		cin >> a >> val[i];
+		add(a, i);
+	}
+		
+	dfs(0);
+	cout << dp[0][m + 1] << endl; 
+	return 0;
+} 
+```
+
+
   <h1>P1273 [CHCI 2002 Final Exam #2] 有线电视网</h1>
 
   <p>

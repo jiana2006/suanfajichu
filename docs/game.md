@@ -80,3 +80,127 @@ int main() {
     return 0;
 }
 ```
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U689195 K. 取石子</title>
+</head>
+<body>
+
+  <h1>U689195 K. 取石子</h1>
+
+  <p>
+    原题链接：
+    <a href="https://www.luogu.com.cn/problem/U689195">洛谷 U689195</a>
+  </p>
+  <p>
+    提交入口：
+    <a href="https://www.luogu.com.cn/problem/U689195">前往洛谷提交</a>
+  </p>
+
+  <h2>题目背景</h2>
+  <p>
+    <img src="https://cdn.luogu.com.cn/upload/image_hosting/w9rlzf6h.png"
+         alt="题目配图">
+  </p>
+
+  <h2>题目描述</h2>
+  <p>
+    桌子上有 <var>n</var> 堆石头，第 <var>i</var> 堆石头里有
+    <var>a</var><sub>i</sub> 个石头。
+    Alice 和 Bob 轮流操作，Alice 先手。
+    每次操作时，当前操作的玩家需要选择<strong>至少一个</strong>石子数为偶数的堆，
+    将选中的每一堆均分为两堆。
+  </p>
+  <p>
+    若所有堆的石子数均为奇数，即当前玩家无法进行任何操作，则当前玩家判负。
+  </p>
+  <p>
+    两个人都足够聪明，采取最优策略，请判断谁会获胜。
+  </p>
+
+  <h2>输入格式</h2>
+  <p>输入一共两行。</p>
+  <p>
+    第一行一个整数 <var>n</var> 表示石头有几堆，保证 1 ≤ <var>n</var> ≤ 10<sup>3</sup>。
+  </p>
+  <p>
+    第二行 <var>n</var> 个空格隔开的整数
+    <var>a</var><sub>i</sub> 表示每堆石头的数量，保证
+    1 ≤ <var>a</var><sub>i</sub> ≤ 10<sup>5</sup>。
+  </p>
+
+  <h2>输出格式</h2>
+  <p>
+    如果 Alice 会赢，请输出 <code>Alice</code>，否则输出 <code>Bob</code>。
+  </p>
+
+  <h2>输入输出样例 1</h2>
+
+  <h3>输入</h3>
+  <pre><code>1
+3</code></pre>
+
+  <h3>输出</h3>
+  <pre><code>Bob</code></pre>
+
+  <h2>输入输出样例 2</h2>
+
+  <h3>输入</h3>
+  <pre><code>2
+2 4</code></pre>
+
+  <h3>输出</h3>
+  <pre><code>Alice</code></pre>
+
+  <h2>说明与提示</h2>
+  <p>
+    对于第一个样例，由于 Alice 先手无法操作，所以 Bob 获胜。
+  </p>
+  <p>
+    对于第二个样例，Alice 可以将石子变为 <code>1 1 4</code>，
+    此时 Bob 只能变为 <code>1 1 2 2</code>，
+    Alice 再操作为 <code>1 1 1 1 1 1</code> 即可获胜。
+  </p>
+
+</body>
+</html>
+
+```cpp title="取石子代码.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+#define endl "\n"
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	int n;
+	cin >> n;
+	bool f = false;
+	vector<int> a(n, 0);
+	for (int i = 0; i < n; i++){
+		int a;
+		cin >> a;
+		int re = 0;
+		while (a % 2 == 0){
+			re++; 
+			a /= 2;
+		}
+		if (re % 2 == 0){
+			f = true;
+		}
+	}
+	if (f) cout << "Bob" << endl;
+	else cout << "Alice" << endl;
+	
+	
+	return 0;
+}
+```
+
+这道题的核心思路是：我们在这堆石头里面，只要找到有一堆石头除以2的次数是奇数，那么先手必胜。
