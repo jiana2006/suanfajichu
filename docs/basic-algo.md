@@ -11,26 +11,28 @@ hide:
   
   <div class="kb-cards" style="max-width: 1100px; width: 100%; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
     
-    <!-- 方块 1：编程语言（指向 basic-lang 选择页） -->
-    <a href="../basic-lang/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 220px;">
-      <div style="font-size: 3rem; margin-bottom: 1rem;">💻</div>
-      <h3 style="margin: 0; color: var(--md-primary-fg-color);">编程语言</h3>
-      <p style="color: var(--md-default-fg-color--light); margin-top: 0.5rem;">Python、C、C++、Java、C#基础</p>
-    </a>
+<a href="../basic-lang/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 160px;">
+  <div style="font-size: 2.5rem; line-height: 1; height: 2.5rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center;">
+    <img src="../assets/gif/耄耋1.jpg" alt="编程语言" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block;">
+  </div>
+  <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">编程语言</h3>
+</a>
 
-    <!-- 方块 2：数学技巧（指向 math-skills 选择页） -->
-    <a href="../math-skills/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 220px;">
-      <div style="font-size: 3rem; margin-bottom: 1rem;">🧮</div>
-      <h3 style="margin: 0; color: var(--md-primary-fg-color);">数学技巧</h3>
-      <p style="color: var(--md-default-fg-color--light); margin-top: 0.5rem;">经典数学题、简化计算与公式</p>
-    </a>
+<a href="../math-skills/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 160px;">
+  <div style="font-size: 2.5rem; line-height: 1; height: 2.5rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center;">
+    <img src="../assets/gif/耄耋2.jpg" alt="数学技巧" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block;">
+  </div>
+  <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">数学技巧</h3>
+</a>
 
-    <!-- 方块 3：核心算法（指向 core-algo 选择页） -->
-    <a href="../core-algo/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 220px;">
-      <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
-      <h3 style="margin: 0; color: var(--md-primary-fg-color);">核心算法</h3>
-      <p style="color: var(--md-default-fg-color--light); margin-top: 0.5rem;">字符串、排序、动态规划等</p>
-    </a>
+
+<a href="../core-algo/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 160px;">
+  <div style="font-size: 2.5rem; line-height: 1; height: 2.5rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center;">
+    <img src="../assets/gif/耄耋3.jpg" alt="核心算法" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block;">
+  </div>
+  <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">核心算法</h3>
+</a>
+
 
   </div>
 </div>

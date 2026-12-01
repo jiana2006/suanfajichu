@@ -2038,3 +2038,96 @@ int main(){
 }
 
 ```
+
+
+<h3>【题目】</h3>
+<p>Ural大学有<var>N</var>名职员，编号为<var>1~N</var>。</p>
+<p>他们的关系就像一棵以校长为根的树，父节点就是子节点的直接上司。</p>
+<p>每个职员有一个快乐指数，用整数<var>Wi</var>给出，其中<var>1≤i≤N</var>。</p>
+<p>现在要召开一场周年庆宴会，不过，没有职员愿意和直接上司一起参会。</p>
+<p>在满足这个条件的前提下，主办方希望邀请一部分职员参会，使得所有参会职员的快乐指数总和最大，求这个最大值。</p>
+
+<h3>【输入格式】</h3>
+<p>第一行一个整数<var>N</var>。</p>
+<p>接下来<var>N</var>行，第 <var>i</var> 行表示 <var>i</var> 号职员的快乐指数<var>Wi</var>。</p>
+<p>接下来<var>N-1</var>行，每行输入一对整数<var>L, K</var>，表示<var>K</var>是<var>L</var>的直接上司。</p>
+
+<h3>【输出格式】</h3>
+<p>输出最大的快乐指数。</p>
+
+<h3>【输入样例】</h3>
+<pre><code>7
+1
+1
+1
+1
+1
+1
+1
+2 3
+1 3
+7 4
+6 4
+3 5
+4 5</code></pre>
+
+<h3>【输出样例】</h3>
+<pre><code>5</code></pre>
+
+```cpp title="Ural大学的职员.cpp"
+#include<bits/stdc++.h>
+using namespace std;
+#define endl "\n"
+typedef long long ll;
+
+const int N = 1e5 + 10;
+const int M = 2 * N;
+
+int n, dp[N][2];
+bool vis[N];
+int happy[N];
+int h[N], nxt[M], to[M], cnt;
+
+void add(int a, int b){
+	to[cnt] = b;
+	nxt[cnt] = h[a];
+	h[a] = cnt ++;
+}
+
+void dfs(int u){
+	dp[u][1] = happy[u];
+	for (int i = h[u]; i != -1; i = nxt[i]){
+		int v = to[i];
+		dfs(v);
+		dp[u][1] += dp[v][0];
+		dp[u][0] += max(dp[v][0], dp[v][1]);
+		
+	}
+}
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	
+	cin >> n;
+	for (int i = 1; i <= n; i++){
+		cin >> happy[i];
+	}
+	cnt = 0;
+	memset(h, -1, sizeof(h));
+	
+	for (int i = 1; i < n; i++){
+		int a, b;
+		cin >> a >> b;
+		add(b, a);
+		vis[a] = true;
+	}
+	int begin = 1;
+	while (vis[begin]){
+		begin++;
+	}
+	dfs(begin);
+	cout << max(dp[begin][0], dp[begin][1]);
+	return 0;
+}
+```
