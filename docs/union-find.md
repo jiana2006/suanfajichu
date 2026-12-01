@@ -332,3 +332,105 @@ int main(){
 
 ```
 通过这几题我们可以发现，一些代码是通用的，我们可以将其提取出来，形成一个模板。
+
+这里我们写一下并查集的模板：
+
+```cpp linenums="1" title="并查集模板.cpp"
+#include<bits/stdc++.h>
+using namespace std;
+
+int p[200010];
+int n, m; 
+
+int find(int x) {
+	if(x != p[x]) p[x] = find(p[x]);
+	return p[x];
+}
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	
+	cin >> n >> m;
+	for(int i = 1; i <= n; i ++) p[i] = i;
+	
+	for(int i = 0; i < m; i ++) {
+		int a, b;
+		cin >> a >> b;
+		p[find(a)] = find(b);
+	}
+	vector<int> v;
+	for(int i = 1; i <= n; i ++) {
+		if(find(i) == i) {
+			v.push_back(i);
+		}
+	}
+	cout << v.size() - 1 << '\n'; 
+	for(int i = 0; i < v.size() - 1; i ++) {
+		cout << v[i] << ' ' << v[i + 1];
+		cout << '\n';
+	}
+	
+	return 0;
+}
+```
+
+find 函数：找根 + 路径压缩
+
+```
+if (x != p[x]) {          // 如果 x 不是根
+    p[x] = find(p[x]);    // 递归找到根，把 x 直接挂到根下（路径压缩）
+}
+return p[x];              // 返回根
+
+
+作用：
+
+1.找根：一路沿着 p[x] 往上，直到 p[x] == x，那个就是集合代表。
+
+2.路径压缩：在递归返回的路上，把路径上每个节点的父亲直接改成根，让树变"扁"，以后查得更快。
+
+例子：若结构是 1 → 2 → 3 → 4(根)，调 find(1) 后变成 1 → 4、2 → 4、3 → 4，下次查一步到位。
+
+⚠️ 常见坑：如果只写 return find(p[x]); 而不写 p[x] = ...，就没压缩效果，可能退化成 O(n)。
+
+```
+
+初始化：
+```
+for(int i = 1; i <= n; i ++) p[i] = i;
+
+```
+
+合并：
+
+```
+for(int i = 0; i < m; i ++) {
+    int a, b;
+    cin >> a >> b;
+    p[find(a)] = find(b);
+}
+
+find(a) 找到 a 所在集合的根 ra；
+
+find(b) 找到 b 所在集合的根 rb；
+
+p[ra] = rb：把 ra 挂到 rb 下面，两个集合就合成了一个。
+
+```
+
+其实p[find(a)] = find(b) 就等于
+
+```
+void merge(int a, int b) {
+    int ra = find(a), rb = find(b);
+    if (ra == rb) return;
+    p[ra] = rb;              // 和 p[find(a)] = find(b) 完全等价
+    // 还可以顺便加 sz 更新
+}
+
+// 主函数里：
+cin >> a >> b;
+merge(a, b);
+
+```
