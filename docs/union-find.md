@@ -434,3 +434,99 @@ cin >> a >> b;
 merge(a, b);
 
 ```
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>P1551 亲戚</title>
+</head>
+<body>
+
+<h1>P1551 亲戚</h1>
+
+<h2>题目描述</h2>
+<p>
+若某个家族人员过于庞大，要判断两个是否是亲戚，确实还很不容易，现在给出某个亲戚关系图，求任意给出的两个人是否具有亲戚关系。
+</p>
+<p>
+规定：<code>x</code> 和 <code>y</code> 是亲戚，<code>y</code> 和 <code>z</code> 是亲戚，那么 <code>x</code> 和 <code>z</code> 也是亲戚。如果 <code>x</code>，<code>y</code> 是亲戚，那么 <code>x</code> 的亲戚都是 <code>y</code> 的亲戚，<code>y</code> 的亲戚也都是 <code>x</code> 的亲戚。
+</p>
+
+<h2>输入格式</h2>
+<p>
+第一行：三个整数 <code>n, m, p</code>（<code>n, m, p ≤ 5000</code>），分别表示有 <code>n</code> 个人，<code>m</code> 个亲戚关系，询问 <code>p</code> 对亲戚关系。
+</p>
+<p>
+以下 <code>m</code> 行：每行两个数 <code>M_i</code>，<code>M_j</code>，<code>1 ≤ M_i, M_j ≤ n</code>，表示 <code>M_i</code> 和 <code>M_j</code> 具有亲戚关系。
+</p>
+<p>
+接下来 <code>p</code> 行：每行两个数 <code>P_i, P_j</code>，询问 <code>P_i, P_j</code> 是否具有亲戚关系。
+</p>
+
+<h2>输出格式</h2>
+<p>
+<code>p</code> 行，每行一个 <code>Yes</code> 或 <code>No</code>。表示第 <code>i</code> 个询问的答案为"具有"或"不具有"亲戚关系。
+</p>
+
+<h2>输入输出样例 #1</h2>
+
+<h3>输入 #1</h3>
+<pre><code>6 5 3
+1 2
+1 5
+3 4
+5 2
+1 3
+1 4
+2 3
+5 6
+</code></pre>
+
+<h3>输出 #1</h3>
+<pre><code>Yes
+Yes
+No
+</code></pre>
+
+</body>
+</html>
+
+```cpp linenums="1" title="亲戚.cpp"
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+#define endl "\n"
+
+const int N = 5e3 + 10;
+int p[N];
+
+int find(int x){
+	if(x != p[x]) p[x] = find(p[x]);
+	return p[x];
+}
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	int n, m, q;
+	cin >> n >> m >> q;
+	for (int i = 1; i <= n; i++) p[i] = i;
+	
+	for (int i = 0; i < m; i++){
+		int a, b;
+		cin >> a >> b;
+		p[find(a)] = find(b);
+	}	
+	
+	for (int i = 0; i < q; i++){
+		int x, y;
+		cin >> x >> y;
+		if (find(x) == find(y)) cout << "Yes" << endl;
+		else cout << "No" << endl;
+	}
+	
+	return 0;
+}
+```
