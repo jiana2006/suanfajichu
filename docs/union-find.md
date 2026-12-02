@@ -530,3 +530,117 @@ int main(){
 	return 0;
 }
 ```
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P3367 【模板】并查集</title>
+</head>
+<body>
+
+  <h1>P3367 【模板】并查集</h1>
+
+  <h2>题目背景</h2>
+  <p>
+    <strong>本题数据范围已经更新到 1 ≤ N ≤ 2×10<sup>5</sup>，1 ≤ M ≤ 10<sup>6</sup>。</strong>
+  </p>
+
+  <h2>题目描述</h2>
+  <p>
+    如题，现在有一个并查集，你需要完成合并和查询操作。
+  </p>
+
+  <h2>输入格式</h2>
+  <p>
+    第一行包含两个整数 <em>N</em>, <em>M</em>，表示共有 <em>N</em> 个元素和 <em>M</em> 个操作。
+  </p>
+  <p>
+    接下来 <em>M</em> 行，每行包含三个整数 <em>Z<sub>i</sub></em>, <em>X<sub>i</sub></em>, <em>Y<sub>i</sub></em>。
+  </p>
+  <ul>
+    <li>当 <em>Z<sub>i</sub></em> = 1 时，将 <em>X<sub>i</sub></em> 与 <em>Y<sub>i</sub></em> 所在的集合合并。</li>
+    <li>当 <em>Z<sub>i</sub></em> = 2 时，输出 <em>X<sub>i</sub></em> 与 <em>Y<sub>i</sub></em> 是否在同一集合内，是的输出 <code>Y</code>；否则输出 <code>N</code>。</li>
+  </ul>
+
+  <h2>输出格式</h2>
+  <p>
+    对于每一个 <em>Z<sub>i</sub></em> = 2 的操作，都有一行输出，每行包含一个大写字母，为 <code>Y</code> 或者 <code>N</code>。
+  </p>
+
+  <h2>输入输出样例 #1</h2>
+
+  <h3>输入 #1</h3>
+  <pre><code>4 7
+2 1 2
+1 1 2
+2 1 2
+1 3 4
+2 1 4
+1 2 3
+2 1 4</code></pre>
+
+  <h3>输出 #1</h3>
+  <pre><code>N
+Y
+N
+Y</code></pre>
+
+  <h2>说明/提示</h2>
+  <p>对于 15% 的数据，<em>N</em> ≤ 10，<em>M</em> ≤ 20。</p>
+  <p>对于 35% 的数据，<em>N</em> ≤ 100，<em>M</em> ≤ 10<sup>3</sup>。</p>
+  <p>对于 50% 的数据，1 ≤ <em>N</em> ≤ 10<sup>4</sup>，1 ≤ <em>M</em> ≤ 2×10<sup>5</sup>。</p>
+  <p>
+    对于 100% 的数据，1 ≤ <em>N</em> ≤ 2×10<sup>5</sup>，1 ≤ <em>M</em> ≤ 10<sup>6</sup>，
+    1 ≤ <em>X<sub>i</sub></em>, <em>Y<sub>i</sub></em> ≤ <em>N</em>，<em>Z<sub>i</sub></em> ∈ {1, 2}。
+  </p>
+
+</body>
+</html>
+
+```cpp title="并查集.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+#define endl "\n"
+typedef long long ll;
+
+int n, m;
+const int N = 2e5 + 10;
+int p[N];
+
+int find(int x){
+	if(x != p[x]) p[x] = find(p[x]);
+	return p[x];	
+}
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	
+	cin >> n >> m;
+	for (int i = 1; i <= n; i++) p[i] = i;
+	
+	for (int i = 0; i < m; i++){
+		
+		int a, b, c;
+		cin >> a >> b >> c;
+		
+		if (a == 1)
+		p[find(b)] = find(c);
+		
+		if (a == 2)
+		{
+			if (find(b) == find(c)){
+				cout << "Y" << endl;
+			}else{
+				cout << "N" << endl;
+			}
+		}
+	} 
+		
+	return 0;
+}
+
+```
