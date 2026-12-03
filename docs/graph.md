@@ -476,7 +476,6 @@ int main(){
 <h2>拓扑排序</h2>
 下面介绍一下拓扑排序：
 
-图片居中：
 <div style="text-align:center;">
 <img src="../assets/gif/拓扑排序.jpg" style="width:280px; max-width:100%;" alt="拓扑排序"></div>
 
