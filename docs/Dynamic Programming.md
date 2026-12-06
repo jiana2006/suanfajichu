@@ -2295,6 +2295,50 @@ int main(){
 </body>
 </html>
 
+
+
+```cpp title="榨取kkksc03.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+
+#define endl '\n'
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	
+	int n, m, t;
+	cin >> n >> m >> t;
+	vector<vector<int>>dp(m + 1, vector<int>(t + 1, 0));
+	
+	vector<int> money(n, 0);
+	vector<int> time(n, 0);
+	
+	for (int i = 0; i < n; i++)	
+	cin >> money[i] >> time[i];
+	
+	for (int i = 0; i < n; i++){
+		
+		for (int j = m; j >= money[i]; j--){
+			
+			for (int k = t; k >= time[i]; k--){
+				
+				dp[j][k] = max(dp[j][k], dp[j - money[i]][k - time[i]] + 1);
+				
+			}
+			
+		}
+		
+	}
+	
+	cout << dp[m][t] << endl;
+	
+	return 0;
+}
+```
+
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2372,6 +2416,46 @@ int main(){
 </body>
 </html>
 
+
+```cpp title="NASA的食物计划.cpp"
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+#define endl '\n'
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	
+	int h, t;
+	cin >> h >> t;
+	
+	int n;
+	cin >> n;
+	
+	vector<int> height(n + 1, 0);
+	vector<int> zhiliang(n + 1, 0);
+	vector<int> kaluli(n + 1, 0);
+	
+	for (int i = 0; i < n; i++) cin >> height[i] >> zhiliang[i] >> kaluli[i];
+	
+	vector<vector<int>>dp(h + 1, vector<int>(t + 1 , 0));
+	
+	for (int i = 0; i < n; i++){
+		for (int j = h; j >= height[i]; j--){
+			for (int k = t; k >= zhiliang[i]; k--){
+				dp[j][k] = max(dp[j][k], dp[j - height[i]][k - zhiliang[i]] + kaluli[i]);
+			}
+		}
+	}
+	
+	cout << dp[h][t] << endl;
+	
+	return 0;
+}
+
+```
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2442,6 +2526,45 @@ int main(){
 
 </body>
 </html>
+
+
+```cpp title="P1794 装备运输.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+#define endl '\n'
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	
+	int v, g;
+	cin >> v >> g;
+	
+	int n;
+	cin >> n;
+	
+	vector<int> T(n), V(n), G(n);
+	vector<vector<int>>dp(v + 1, vector<int>(g + 1, 0));
+	
+	for (int i = 0; i < n; i++)  cin >> T[i] >> V[i] >> G[i];
+	
+	for (int i = 0; i < n; i++){
+		for (int j = v; j >= V[i]; j--){
+			for (int k = g; k >= G[i]; k--){
+				dp[j][k] = max(dp[j][k], dp[j - V[i]][k - G[i]] + T[i]);
+			}
+		}
+	}
+		
+	cout << dp[v][g] << endl;
+		
+	return 0;
+} 
+
+```
+
 
 <!DOCTYPE html>
 <html lang="zh-CN">
