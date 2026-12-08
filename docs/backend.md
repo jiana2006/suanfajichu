@@ -283,3 +283,459 @@ int main(){
 ```
 写了很久也是敲出来了。
 
+
+
+
+
+
+
+
+
+
+
+
+
+<h2>JAVAWEB</h2>
+
+<h3>MYSQL</h3>
+
+连接MySQL：
+
+MySQL -u（用户名） -p（密码） -h（要连接的MySQL服务器的IP地址（默认127.0.0.1））-p（端口号（默认3306））
+
+
+sql（结构化查询语言）
+
+sql 语句可以单行或多行书写，以分号结尾。
+MySQL数据库的SQL语句不区分大小写，关键字建议使用大写。
+注释： 单行注释 --+空格  或者#
+
+多行注释/*    */
+
+
+SQL分类：
+
+DDL（Data Definition Language）：数据定义语言,用于定义数据库对象；数据库，表 ，列等。
+
+DML（Data Manipulation Language）：数据操作语言,用于对数据库中的数据进行增删改操作。
+
+DQL（Data Query Language）：数据查询语言,用于查询数据库中的数据。
+
+DCL（Data Control Language）：数据控制语言,用于控制数据库的访问权限和安全。以及创建用户。
+
+<h3>DDL数据库</h3>
+
+1.查询
+
+```
+SHOW DATABASES;
+```
+
+2.创建数据库
+
+```
+CREATE DATABASE IF NOT EXISTS 数据库名;
+```
+
+3.删除数据库
+
+```
+DROP DATABASE 数据库名;
+```
+4.使用数据库
+
+查看当前数据库：
+
+```
+SELECT DATABASE();
+```
+
+```
+USE 数据库名;
+```
+
+
+<h3>DDL数据表</h3>
+
+完整建表过程：
+
+1.创建一个自己的数据库：
+```
+CREATE DATABASE 数据库名;
+```
+2.选择/进入数据库：
+```
+USE 数据库名;
+```
+然后就可以建表了。
+
+
+
+1.创建表（CREATE TABLE）
+```
+CREATE TABLE IF NOT EXISTS 表名(
+    列名 数据类型,
+    列名 数据类型,
+    ...
+);
+```
+注意：最后一个列后面不能有逗号。
+
+
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>DDL 数据库与表操作</title>
+    <style>
+        body { font-family: "Microsoft YaHei", sans-serif; line-height: 1.6; color: #333; max-width: 800px; margin: 0 auto; padding: 20px; }
+        h1 { border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { margin-top: 30px; color: #2c3e50; }
+        h3 { color: #34495e; }
+        pre { background-color: #f6f8fa; padding: 15px; border-radius: 5px; overflow-x: auto; border: 1px solid #e1e4e8; }
+        code { font-family: Consolas, monospace; color: #d14; }
+        pre code { color: #333; }
+        p { margin: 5px 0; }
+        .comment { color: #6a737d; }
+    </style>
+</head>
+<body>
+
+    <h1>DDL - 数据库与表操作</h1>
+
+    <h2>一、 数据库操作 (Database)</h2>
+
+    <h3>1. 查询所有数据库</h3>
+    <pre><code>SHOW DATABASES;</code></pre>
+
+    <h3>2. 创建数据库</h3>
+    <pre><code><span class="comment">-- 基础创建（如果不存在则创建，避免报错）</span>
+CREATE DATABASE IF NOT EXISTS 数据库名;
+
+<span class="comment">-- 进阶创建（推荐：指定字符集 utf8mb4 和排序规则，防止中文乱码并支持 Emoji）</span>
+CREATE DATABASE IF NOT EXISTS 数据库名 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;</code></pre>
+
+    <h3>3. 查看指定数据库的创建语句</h3>
+    <pre><code><span class="comment">-- 用于查看该库使用的字符集和排序规则</span>
+SHOW CREATE DATABASE 数据库名;</code></pre>
+
+    <h3>4. 修改数据库</h3>
+    <pre><code><span class="comment">-- 修改数据库默认字符集</span>
+ALTER DATABASE 数据库名 CHARACTER SET utf8mb4;
+<span class="comment">-- 修改数据库排序规则</span>
+ALTER DATABASE 数据库名 COLLATE utf8mb4_unicode_ci;</code></pre>
+
+    <h3>5. 使用/切换数据库</h3>
+    <pre><code>USE 数据库名;</code></pre>
+
+    <h3>6. 查看当前正在使用的数据库</h3>
+    <pre><code>SELECT DATABASE();</code></pre>
+
+    <h3>7. 删除数据库</h3>
+    <pre><code><span class="comment">-- 基础删除</span>
+DROP DATABASE 数据库名;
+
+<span class="comment">-- 严谨删除（推荐：加上 IF EXISTS，如果库不存在也不会报错）</span>
+DROP DATABASE IF EXISTS 数据库名;</code></pre>
+
+    <hr>
+
+    <h2>二、 表操作 (Table) 补充</h2>
+
+    <h3>1. 查询当前库的所有表</h3>
+    <pre><code>SHOW TABLES;</code></pre>
+
+    <h3>2. 查看表结构</h3>
+    <pre><code><span class="comment">-- 查看表的字段、类型、是否为空等基本信息</span>
+DESC 表名;
+<span class="comment">-- 或者使用完整写法</span>
+DESCRIBE 表名;</code></pre>
+
+    <h3>3. 查看表的建表语句</h3>
+    <pre><code><span class="comment">-- 能看到完整的字段、主键、字符集设置等信息</span>
+SHOW CREATE TABLE 表名;</code></pre>
+
+    <h3>4. 修改表名</h3>
+    <pre><code>ALTER TABLE 旧表名 RENAME TO 新表名;</code></pre>
+
+    <h3>5. 删除表</h3>
+    <pre><code><span class="comment">-- 严谨删除</span>
+DROP TABLE IF EXISTS 表名;</code></pre>
+
+</body>
+</html>
+
+
+
+
+
+<h3>DDL --操作表</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>分类</th>
+      <th>数据类型</th>
+      <th>大小</th>
+      <th>描述</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- 数值类型 -->
+    <tr>
+      <td rowspan="8">数值类型</td>
+      <td>TINYINT</td>
+      <td>1 byte</td>
+      <td>小整数值</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>SMALLINT</td>
+      <td>2 bytes</td>
+      <td>大整数值</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>MEDIUMINT</td>
+      <td>3 bytes</td>
+      <td>大整数值</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>INT或INTEGER</td>
+      <td>4 bytes</td>
+      <td>大整数值</td>
+      <td>age int</td>
+    </tr>
+    <tr>
+      <td>BIGINT</td>
+      <td>8 bytes</td>
+      <td>极大整数值</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>FLOAT</td>
+      <td>4 bytes</td>
+      <td>单精度浮点数值</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>DOUBLE</td>
+      <td>8 bytes</td>
+      <td>双精度浮点数值</td>
+      <td>score double(总长度,小数点后保留的位数) 0~100 2</td>
+    </tr>
+    <tr>
+      <td>DECIMAL</td>
+      <td></td>
+      <td>小数值</td>
+      <td></td>
+    </tr>
+
+    <!-- 日期和时间类型 -->
+    <tr>
+      <td rowspan="5">日期和时间类型</td>
+      <td>DATE</td>
+      <td>3</td>
+      <td>日期值</td>
+      <td>birthday date</td>
+    </tr>
+    <tr>
+      <td>TIME</td>
+      <td>3</td>
+      <td>时间值或持续时间</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>YEAR</td>
+      <td>1</td>
+      <td>年份值</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>DATETIME</td>
+      <td>8</td>
+      <td>混合日期和时间值</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>TIMESTAMP</td>
+      <td>4</td>
+      <td>混合日期和时间值，时间戳</td>
+      <td></td>
+    </tr>
+
+    <!-- 字符串类型 -->
+    <tr>
+      <td rowspan="10">字符串类型</td>
+      <td>CHAR</td>
+      <td>0-255 bytes</td>
+      <td>定长字符串</td>
+      <td>name char(10) 10个字符空间 存储的性能高 浪费空间</td>
+    </tr>
+    <tr>
+      <td>VARCHAR</td>
+      <td>0-65535 bytes</td>
+      <td>变长字符串</td>
+      <td>name varchar(10) 2个字符空间 存储性能低 节约空间</td>
+    </tr>
+    <tr>
+      <td>TINYBLOB</td>
+      <td>0-255 bytes</td>
+      <td>不超过 255 个字符的二进制字符串</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>TINYTEXT</td>
+      <td>0-255 bytes</td>
+      <td>短文本字符串</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>BLOB</td>
+      <td>0-65 535 bytes</td>
+      <td>二进制形式的长文本数据</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>TEXT</td>
+      <td>0-65 535 bytes</td>
+      <td>长文本数据</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>MEDIUMBLOB</td>
+      <td>0-16 777 215 bytes</td>
+      <td>二进制形式的中等长度文本数据</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>MEDIUMTEXT</td>
+      <td>0-16 777 215 bytes</td>
+      <td>中等长度文本数据</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>LONGBLOB</td>
+      <td>0-4 294 967 295 bytes</td>
+      <td>二进制形式的极大文本数据</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>LONGTEXT</td>
+      <td>0-4 294 967 295 bytes</td>
+      <td>极大文本数据</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+
+删除表：
+```
+DROP TABLE 表名;
+```
+
+删除表时判断表是否存在：
+
+
+```
+DROP TABLE IF EXISTS 表名;
+```
+
+修改表：
+
+1.修改表名：
+```
+ALTER TABLE 旧表名 RENAME TO 新表名;
+```
+
+2.添加一列：
+```
+ALTER TABLE 表名 ADD COLUMN 列名 数据类型;
+```
+3.修改数据类型：
+```
+ALTER TABLE 表名 MODIFY COLUMN 列名 新数据类型;
+```
+
+4.修改列名和数据类型：
+```
+ALTER TABLE 表名 CHANGE COLUMN 旧列名 新列名 新数据类型;
+```
+5.删除列：
+```
+ALTER TABLE 表名 DROP COLUMN 列名;
+```
+
+<h2>DML</h2>
+
+添加数据：
+
+1.给指定列添加数据：
+```
+INSERT INTO 表名 (列名1, 列名2, ...) VALUES (值1, 值2, ...);
+```
+
+2.给所有列添加数据：
+```
+INSERT INTO 表名 VALUES (值1, 值2, ...);
+```
+
+3.批量添加数据：
+```
+INSERT INTO 表名 (列名1, 列名2, ...) VALUES
+    (值1, 值2, ...),
+    (值1, 值2, ...),
+    ...
+```
+
+修改数据：
+
+1.修改数据表：
+
+```
+UPDATE 表名 SET 列名1 = 值1, 列名2 = 值2, ... WHERE 条件;
+```
+注意：修改语句中必须有WHERE子句，否则会修改所有数据。
+
+删除数据：
+
+1.删除数据：
+
+```
+DELETE FROM 表名 WHERE 条件;
+```
+注意：删除语句中必须有WHERE子句，否则会删除所有数据。
+
+<h2>DQL</h2>
+
+查询语法：
+
+SELECT
+
+字段列表
+
+FROM
+
+表名列表
+
+WHERE
+
+条件列表
+
+GROUP BY
+
+分组列表
+
+ORDER BY
+
+排序列表
+
+LIMIT
+
+分页限定
+
