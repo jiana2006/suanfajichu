@@ -739,3 +739,174 @@ LIMIT
 
 分页限定
 
+<h2>DQL</h2>
+
+<h3>条件查询</h3>
+
+1.条件查询：
+```
+SELECT * FROM 表名 WHERE 条件;
+```
+
+2.条件
+
+<table>
+  <thead>
+    <tr>
+      <th>符号</th>
+      <th>功能</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>&gt;</td>
+      <td>大于</td>
+    </tr>
+    <tr>
+      <td>&lt;</td>
+      <td>小于</td>
+    </tr>
+    <tr>
+      <td>&gt;=</td>
+      <td>大于等于</td>
+    </tr>
+    <tr>
+      <td>&lt;=</td>
+      <td>小于等于</td>
+    </tr>
+    <tr>
+      <td>=</td>
+      <td>等于</td>
+    </tr>
+    <tr>
+      <td>&lt;&gt; 或 !=</td>
+      <td>不等于</td>
+    </tr>
+    <tr>
+      <td>BETWEEN ... AND ...</td>
+      <td>在某个范围之内(都包含)</td>
+    </tr>
+    <tr>
+      <td>IN(...)</td>
+      <td>多选一</td>
+    </tr>
+    <tr>
+      <td>LIKE 占位符</td>
+      <td>模糊查询 _单个任意字符 %多个任意字符</td>
+    </tr>
+    <tr>
+      <td>IS NULL</td>
+      <td>是NULL</td>
+    </tr>
+    <tr>
+      <td>IS NOT NULL</td>
+      <td>不是NULL</td>
+    </tr>
+    <tr>
+      <td>AND 或 &&</td>
+      <td>并且</td>
+    </tr>
+    <tr>
+      <td>OR 或 ||</td>
+      <td>或者</td>
+    </tr>
+    <tr>
+      <td>NOT 或 !</td>
+      <td>非，不是</td>
+    </tr>
+  </tbody>
+</table>
+
+排序查询：
+
+
+
+<h3>排序查询</h3>
+
+ASC：升序
+
+DESC：降序
+
+注意：如果有多个排序条件，当前边的条件值一样时，才会根据第二个条件排序。
+
+<h3>分组查询</h3>
+
+在此之前我们先来了解一下聚合函数。
+
+1.概念：
+
+将一列数据作为一个整体，进行纵向计算。
+
+2.聚合函数分类：
+
+<table>
+  <thead>
+    <tr>
+      <th>函数名</th>
+      <th>功能</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>count(列名)</td>
+      <td>统计数量(一般选用不为null的列)</td>
+    </tr>
+    <tr>
+      <td>max(列名)</td>
+      <td>最大值</td>
+    </tr>
+    <tr>
+      <td>min(列名)</td>
+      <td>最小值</td>
+    </tr>
+    <tr>
+      <td>sum(列名)</td>
+      <td>求和</td>
+    </tr>
+    <tr>
+      <td>avg(列名)</td>
+      <td>平均值</td>
+    </tr>
+  </tbody>
+</table>
+
+```
+SELECT * FROM 表名 ORDER BY 排列字段名1 [排序方式1]， 排列字段名2 [排序方式2]， ...
+
+```
+
+注意：分组之后，查询的字段为聚合函数和分组字段，查询其他字段无任何意义。
+
+where 和 having 区别：
+
+执行时机不一样：
+where 子句在分组之前执行，having 子句在分组之后执行。
+
+可判断的条件不一样：
+where不能对聚合函数进行判断，having可以对聚合函数进行判断。
+
+执行顺序：where > 聚合函数 > having
+
+<h3>分页查询</h3>
+
+1.分页查询语法：
+
+```
+SELECT 字段列表 FROM 表名 LIMIT 起始索引, 查询条目数;
+
+```
+
+起始索引：从0开始，查询第n条数据时，起始索引为n-1。
+
+计算公式：
+
+起始索引 = (当前页 - 1) * 每页显示的条数
+
+tips：
+
+分页查询Limit是MySQL数据库的方言
+
+Oracle分页查询使用rownumber
+
+SQL Server分页查询使用top
+
