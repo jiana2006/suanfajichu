@@ -644,3 +644,173 @@ int main(){
 }
 
 ```
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>连通块统计</title>
+</head>
+<body>
+
+<h1>连通块统计</h1>
+
+<h2>题目描述</h2>
+<p>
+有 <code>n</code> 座城市，编号为 <code>1, 2, …, n</code>。初始时，城市之间没有道路。
+</p>
+<p>
+接下来的 <code>m</code> 天中，每天会修建一条连接两座城市的双向道路。
+</p>
+<p>
+如果一组城市中的任意两座城市都可以通过已有道路互相到达，并且这组城市无法通过已有道路到达组外的城市，那么这组城市构成一个<strong>连通块</strong>。单独的一座城市也可以构成一个连通块。
+</p>
+<p>
+请你在每天修建完道路后，输出：
+</p>
+<ul>
+<li>当前的连通块数量。</li>
+<li>当前最大的连通块包含的城市数量。</li>
+</ul>
+
+<h2>输入</h2>
+<p>
+第一行包含两个整数 <code>n, m</code>，分别表示城市数量和修建道路的天数。
+</p>
+<p>
+接下来 <code>m</code> 行，每行包含两个整数 <code>a, b</code>，表示当天修建一条连接城市 <code>a</code> 和城市 <code>b</code> 的双向道路。
+</p>
+
+<h2>输出</h2>
+<p>
+输出 <code>m</code> 行。
+</p>
+<p>
+第 <code>i</code> 行包含两个整数，分别表示修建完第 <code>i</code> 条道路后的连通块数量，以及最大连通块包含的城市数量。
+</p>
+
+<h2>样例输入</h2>
+<pre><code>5 4
+1 2
+3 4
+2 3
+1 4</code></pre>
+
+<h2>样例输出</h2>
+<pre><code>4 2
+3 2
+2 4
+2 4</code></pre>
+
+<h2>提示</h2>
+<ul>
+<li>第一天后，连通块为 <code>{1,2}</code>、<code>{3}</code>、<code>{4}</code>、<code>{5}</code>，共 4 个，最大大小为 2。</li>
+<li>第二天后，连通块为 <code>{1,2}</code>、<code>{3,4}</code>、<code>{5}</code>，共 3 个，最大大小为 2。</li>
+<li>第三天后，连通块为 <code>{1,2,3,4}</code>、<code>{5}</code>，共 2 个，最大大小为 4。</li>
+<li>第四天修建的道路连接了已经能够互相到达的两座城市，因此连通块数量和最大连通块大小均不变。</li>
+</ul>
+
+<h2>数据范围</h2>
+<ul>
+<li><code>1 ≤ n ≤ 10<sup>5</sup></code></li>
+<li><code>1 ≤ m ≤ 2 × 10<sup>5</sup></code></li>
+<li><code>1 ≤ a, b ≤ n</code></li>
+</ul>
+
+</body>
+</html>
+
+```cpp title="连通块统计.cpp"
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+#define endl '\n'
+const int N = 2e5 + 10;
+int p[N], q[N];
+int n, m;
+
+int find(int x){
+    if(x != p[x]){
+        p[x] = find(p[x]);
+    }
+    return p[x];
+}
+
+
+int main(){
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+
+    cin >> n >> m;
+
+    for (int i = 1; i <= n; i++) p[i] = i;
+    for (int i = 1; i <= n; i++) q[i] = 1;
+
+	int re = n;
+	int res = 1;
+    for (int i = 1; i <= m; i++){
+        int a, b;
+        cin >> a >> b;
+       
+       	int na = find(a);
+       	int nb = find(b);
+       	
+       	if(na != nb){
+       		
+       		if(q[na] < q[nb]) swap(na, nb);
+       			p[nb] = na;
+			  	q[na] += q[nb];
+			  	
+			  	re--;
+			  	res = max(res, q[na]);
+       		
+		   }
+			cout << re << " " << res << endl;
+	}
+    return 0;
+}
+
+
+```
+
+这里解释一下最后的一点：
+
+第 1 行：p[nb] = na;
+并查集里，每个集合是一棵树，p[x] 指向 x 的父节点，根节点 p[根] = 根。
+
+两个集合要合并，就是把一棵树的根挂到另一棵树的根下面。
+
+p[nb] = na 的意思是：让 nb 这个根不再是根，它的父节点改成 na。这样 nb 整个集合就接到了 na 下面，两个集合变成一棵树，na 成为新根。
+
+相当于：小公司的老板 nb 现在向大公司的老板 na 汇报，两家合成一家，na 当老大。
+
+第 2 行：q[na] += q[nb];
+q[根] 存的是这个集合里有多少个城市。
+
+合并后，新集合的大小 = 原来 na 集合的大小 + 原来 nb 集合的大小。
+
+因为新根是 na，所以只更新 q[na] 就行。q[nb] 不用管了——nb 已经不是根了，以后也没人会去查 q[nb]。
+
+相当于：大公司 3 人 + 小公司 2 人 = 新公司 5 人，记在老板 na 名下。
+
+第 3 行：re--;
+re 是当前连通块数量。
+
+两个原本独立的连通块，现在合成一个，所以连通块数量减少 1。
+
+初始有 n 个城市各自独立，re = n。每成功合并一次就 re--，合并 n-1 次后 re 变成 1，就是全部连通。
+
+注意：这行在 if(na != nb) 里面。如果 na == nb（a、b 本来就连通），说明这条边是多余的环边，连通块数不变，所以不执行 re--。
+
+第 4 行：res = max(res, q[na]);
+res 是目前为止出现过的最大连通块大小。
+
+合并后新集合大小是 q[na]，它可能比之前的最大值 res 更大，也可能更小。
+
+如果更大：res 更新成 q[na]；
+
+如果更小：res 保持不变。
+
+所以取 max。
+
+注意：因为连通块只会合并、不会拆分，q[na] 这个值本身是单调不减的，但其实中途合并出来的某个块可能不是全局最大（比如先合出一个 3，后来又合出一个 2，3 还是最大）。所以必须用 max 记录历史最大值，不能直接用当前的 q[na]。

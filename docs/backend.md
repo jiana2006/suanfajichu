@@ -910,3 +910,131 @@ Oracle分页查询使用rownumber
 
 SQL Server分页查询使用top
 
+<h2>约束</h2>
+
+1.概念：
+
+约束是作用于表中列上的规则，用于限制加入表中的数据。
+
+约束的存在是保证了数据库中数据的正确性、有效性、完整性。
+
+
+2.分类：
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据库约束表</title>
+<style>
+    table {
+        width: 100%;
+        max-width: 900px;
+        border-collapse: collapse;
+        margin: 20px auto;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    th, td {
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid #e0e0e0;
+        font-size: 14px;
+        color: #333;
+    }
+
+    th {
+        background-color: #f8f9fa;
+        font-weight: bold;
+        border-bottom: 2px solid #ddd;
+    }
+
+    /* 关键字列使用等宽字体，更符合代码习惯 */
+    td:last-child {
+        font-family: Consolas, Monaco, "Courier New", monospace;
+        color: #555;
+    }
+
+    /* 鼠标悬浮行高亮 */
+    tbody tr:hover {
+        background-color: #f5f5f5;
+    }
+</style>
+</head>
+<body>
+
+<table>
+    <thead>
+        <tr>
+            <th>约束名称</th>
+            <th>描述</th>
+            <th>关键字</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>非空约束</td>
+            <td>保证列中所有数据不能有null值</td>
+            <td>NOT NULL</td>
+        </tr>
+        <tr>
+            <td>唯一约束</td>
+            <td>保证列中所有数据各不相同</td>
+            <td>UNIQUE</td>
+        </tr>
+        <tr>
+            <td>主键约束</td>
+            <td>主键是一行数据的唯一标识，要求非空且唯一</td>
+            <td>PRIMARY KEY</td>
+        </tr>
+        <tr>
+            <td>检查约束</td>
+            <td>保证列中的值满足某一条件</td>
+            <td>CHECK</td>
+        </tr>
+        <tr>
+            <td>默认约束</td>
+            <td>保存数据时，未指定值则采用默认值</td>
+            <td>DEFAULT</td>
+        </tr>
+        <tr>
+            <td>外键约束</td>
+            <td>外键用来让两个表的数据之间建立链接，保证数据的一致性和完整性</td>
+            <td>FOREIGN KEY</td>
+        </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
+
+<h2>数据库设计</h2>
+
+1.软件的研发步骤：
+
+需求分析 - > 设计 - > 编码 - > 测试 - > 安装部署
+
+2.数据库设计概念：
+
+数据库设计就是根据需求分析的结果，设计出符合需求的数据库表结构。
+
+有哪些表？ 表里有哪些字段？ 表和表之间的关系？
+
+3.数据库设计的步骤：
+
+1.需求分析
+
+2.逻辑分析
+
+3.物理设计
+
+4.维护设计
+
+
+表关系：
+
+一对一 、 一对多 、 多对多
