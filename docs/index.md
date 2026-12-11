@@ -42,16 +42,16 @@ comments: false
       <img src="assets/gif/valesa.jpg" alt="头像" class="kb-avatar">
       <h3>喵喵知识库</h3>
       <p>欢迎来到喵喵基础算法，所有资源完全免费开放，开启全新阅读体验！<br>其中重要的部分大部分位于基础算法系列笔记中。</p>
-      <a href="home/" class="kb-btn">🎯 查看指引</a>
+      <a href="home/" class="kb-btn"><img src="assets/gif/大肥鱼13.jpg" alt="" class="fish-icon"> 查看指引</a>
     </div>
     
     <div class="kb-category-list">
-      <h4>📚 分类列表</h4>
+      <h4><img src="assets/gif/大肥鱼.jpg" alt="" class="fish-icon"> 分类列表</h4>
       <ul>
-        <li><a href="python/">Python 系列笔记 📝</a></li>
-        <li><a href="c/">C语言系列笔记 ⚙️</a></li>
-        <li><a href="Dynamic Programming/">动态规划 ✨</a></li>
-        <li><a href="binary-search/">二分查找 🔍</a></li>
+        <li><a href="python/">Python 系列笔记 <img src="assets/gif/大肥鱼12.jpg" alt="" class="fish-icon"></a></li>
+        <li><a href="c/">C语言系列笔记 <img src="assets/gif/大肥鱼6.jpg" alt="" class="fish-icon"></a></li>
+        <li><a href="Dynamic Programming/">动态规划 <img src="assets/gif/大肥鱼7.jpg" alt="" class="fish-icon"></a></li>
+        <li><a href="binary-search/">二分查找 <img src="assets/gif/大肥鱼20.jpg" alt="" class="fish-icon"></a></li>
       </ul>
     </div>
   </aside>

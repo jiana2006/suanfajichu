@@ -9,27 +9,53 @@ hide:
   <h1 class="hero-title">编程语言</h1>
   <p class="hero-subtitle" style="margin-bottom: 3rem;">请选择你要学习的编程语言</p>
   
+
   <div class="kb-cards" style="max-width: 1100px; width: 100%; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
-    <a href="../python/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 180px;">
-      <div style="font-size: 3rem; margin-bottom: 1rem;">🐍</div>
-      <h3 style="margin: 0; color: var(--md-primary-fg-color);">Python</h3>
+    
+    <!-- Python -->
+    <a href="../python/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 160px;">
+      <div style="font-size: 2.5rem; line-height: 1; height: 2.5rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center;">
+        <img src="../assets/gif/牛牛1.jpg" alt="Python" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block; border-radius: 8px;">
+      </div>
+      <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">Python</h3>
+      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;">基础语法与简单排序</p>
     </a>
-    <a href="../c/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 180px;">
-      <div style="font-size: 3rem; margin-bottom: 1rem;">⚙️</div>
-      <h3 style="margin: 0; color: var(--md-primary-fg-color);">C 语言</h3>
+
+    <!-- C 语言 -->
+    <a href="../c/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 160px;">
+      <div style="font-size: 2.5rem; line-height: 1; height: 2.5rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center;">
+        <img src="../assets/gif/牛牛2.jpg" alt="C 语言" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block; border-radius: 8px;">
+      </div>
+      <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">C 语言</h3>
+      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;">基础语法与简单排序</p>
     </a>
-    <a href="../cpp/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 180px;">
-      <div style="font-size: 3rem; margin-bottom: 1rem;">🚀</div>
-      <h3 style="margin: 0; color: var(--md-primary-fg-color);">C++</h3>
+
+    <!-- C++ -->
+    <a href="../cpp/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 160px;">
+      <div style="font-size: 2.5rem; line-height: 1; height: 2.5rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center;">
+        <img src="../assets/gif/牛牛3.jpg" alt="C++ 语言" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block; border-radius: 8px;">
+      </div>
+      <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">C++ 语言</h3>
+      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;">基础语法与简单排序</p>
     </a>
-    <a href="../java/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 180px;">
-      <div style="font-size: 3rem; margin-bottom: 1rem;">☕</div>
-      <h3 style="margin: 0; color: var(--md-primary-fg-color);">Java</h3>
+
+    <!-- Java -->
+    <a href="../java/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 160px;">
+      <div style="font-size: 2.5rem; line-height: 1; height: 2.5rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center;">
+        <img src="../assets/gif/牛牛4.jpg" alt="Java" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block; border-radius: 8px;">
+      </div>
+      <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">Java</h3>
+      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;">基础语法与简单排序</p>
     </a>
-    <!-- 🌟 新增的 C# 卡片 -->
-    <a href="../csharp/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 180px;">
-      <div style="font-size: 3rem; margin-bottom: 1rem;">🎶</div>
-      <h3 style="margin: 0; color: var(--md-primary-fg-color);">C#</h3>
+
+    <!-- C# -->
+    <a href="../csharp/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 160px;">
+      <div style="font-size: 2.5rem; line-height: 1; height: 2.5rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center;">
+        <img src="../assets/gif/牛牛5.jpg" alt="C#" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block; border-radius: 8px;">
+      </div>
+      <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">C#</h3>
+      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;">基础语法与简单排序</p>
     </a>
-  </div>
+
+  </div> 
 </div>

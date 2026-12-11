@@ -595,6 +595,11 @@
       <div class="theme-option theme-forest" data-theme="theme-forest"></div>
       <div class="theme-option theme-ocean" data-theme="theme-ocean"></div>
       <div class="theme-option theme-cyber" data-theme="theme-cyber"></div>
+      <div class="theme-option theme-sakura" data-theme="theme-sakura" title="樱花粉霞"></div>
+      <div class="theme-option theme-lavender" data-theme="theme-lavender" title="香芋紫雾"></div>
+      <div class="theme-option theme-lemon" data-theme="theme-lemon" title="柠檬晨光"></div>
+      <div class="theme-option theme-mist" data-theme="theme-mist" title="雾霭灰蓝"></div>
+      <div class="theme-option theme-coral" data-theme="theme-coral" title="珊瑚落日"></div>
     `;
 
     // 把按钮和下拉菜单插到暗黑模式按钮的左边
