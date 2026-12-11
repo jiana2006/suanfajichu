@@ -23,7 +23,7 @@ hide:
   </div>
   <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">c盘清理</h3>
 </a>
-   <a href="../markdown/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 160px;">
+   <a href="../Markdown/" class="kb-card" style="text-decoration: none !important; text-align: center; display: flex; flex-direction: column; justify-content: center; cursor: pointer; min-height: 160px;">
   <div style="font-size: 2.5rem; line-height: 1; height: 2.5rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center;">
     <img src="../assets/gif/大肥鱼3.jpg" alt="markdown" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block;">
   </div>

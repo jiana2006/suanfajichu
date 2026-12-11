@@ -564,6 +564,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="/suanfajichu/csharp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    C#
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1389,6 +1417,62 @@
   
   
     <li class="md-nav__item">
+      <a href="/suanfajichu/union-find/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    并查集
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="/suanfajichu/game/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    博弈论
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="/suanfajichu/linear-list/" class="md-nav__link">
         
   
@@ -1593,6 +1677,34 @@
     
   
     日常练习
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="/suanfajichu/topology-sort/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    拓扑排序
   
 
     
@@ -1989,6 +2101,95 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    电脑基础
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    电脑基础
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="/suanfajichu/windows-cmd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    windows常用cmd命令
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -2020,33 +2221,17 @@
                 
   <div class="not-found-container">
     <div class="not-found-content">
-      <!-- 绝对路径，全宇宙通用 -->
+      <!-- 用 MkDocs 的 url 过滤器，自动适配站点基址 -->
       <img src="/suanfajichu/assets/gif/valesa.jpg" alt="瓦蕾莎" class="not-found-avatar">
       <h1 class="not-found-title">哎呀，迷路啦！</h1>
       <p class="not-found-subtitle" id="random-tip">这里空空如也，连大肥鱼都没游过来呢~</p>
       <div class="not-found-actions">
-        <a href="/suanfajichu/" class="btn btn-primary">🎯 带我回家</a>
+        <a href="/" class="btn btn-primary">🎯 带我回家</a>
       </div>
     </div>
   </div>
 
-  <!-- 直接把脚本放在这里，避免 Jinja2 找不到 scripts 块 -->
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      var tipElement = document.getElementById('random-tip');
-      if (tipElement) {
-        var tips = [
-          '这里空空如也，连大肥鱼都没游过来呢~',
-          '哎呀，这条路上没有小行星哦，快回家吧！',
-          '瓦蕾莎在这里找不到东西，急得团团转……',
-          '咦？代码写错了吗？还是迷路了呀？',
-          '别找了，这里只有空气，快回首页吃鱼吧！',
-          '糟糕！大肥鱼把页面吃掉了！( ﹁ ﹁ ) ~'
-        ];
-        tipElement.textContent = tips[Math.floor(Math.random() * tips.length)];
-      }
-    });
-  </script>
+  <!-- 随机吐槽文案由 extra.js 的 init404RandomTip() 统一处理（兼容 instant 导航） -->
 
               </article>
             </div>

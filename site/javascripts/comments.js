@@ -94,8 +94,8 @@
       el: host,
       serverURL: CONFIG.serverURL || CONFIG.server_url || "",
       lang: CONFIG.lang || "zh-CN",
-      // Material 切深色时会给 <html> 加 data-md-color-scheme="slate"
-      dark: CONFIG.dark || 'html[data-md-color-scheme="slate"]',
+      // Material 把 data-md-color-scheme 放在 <body> 上（不是 <html>）
+      dark: CONFIG.dark || 'body[data-md-color-scheme="slate"]',
       // 昵称必填、邮箱网址选填 → 不注册也能评论
       requiredMeta: CONFIG.requiredMeta || ["nick"],
       login: CONFIG.login || "enable",
@@ -117,6 +117,8 @@
   }
 
   /* ================= 挂载 / 销毁 ================= */
+  var mountSeq = 0; // 异步竞态守卫：只有最后一次 mount 能初始化
+
   function destroy() {
     if (!instance) return;
     try {
@@ -131,6 +133,7 @@
     var host = document.getElementById(MOUNT_ID);
     if (!host) return; // 这一页没有评论区（比如被 front matter 关了）
 
+    var seq = ++mountSeq; // 每次 mount 递增，旧请求回来时 seq 已过期
     destroy();
 
     if (CONFIG.enabled === false) {
@@ -153,7 +156,8 @@
 
     loadClient()
       .then(function (init) {
-        // 加载是异步的，回来时页面可能已经切走了 → 重新取一次容器
+        // 加载是异步的：回来时页面可能已切走，或有更新的 mount 请求 → 放弃这次
+        if (seq !== mountSeq) return;
         var fresh = document.getElementById(MOUNT_ID);
         if (!fresh) return;
         fresh.innerHTML = "";

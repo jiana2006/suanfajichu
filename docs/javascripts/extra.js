@@ -1,18 +1,45 @@
 (function() {
+  // ==================== 0. 安全存储工具 ====================
+  // 隐私模式 / 存储被写坏时，localStorage 会抛异常；统一兜底，避免中断整条初始化链
+  const Store = {
+    get(key, fallback) {
+      try { const v = localStorage.getItem(key); return v === null ? fallback : v; }
+      catch (e) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) { /* 忽略配额/隐私模式错误 */ }
+    },
+    getJSON(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v === null ? fallback : JSON.parse(v);
+      } catch (e) { return fallback; }
+    }
+  };
+  // 站点基址：线上部署在 /suanfajichu/，本地 serve 在 / ——自动适配，避免硬编码失效
+  const BASE = (function () {
+    const m = window.location.pathname.match(/^(\/[^/]+)\//);
+    return m && m[1] !== '/assets' ? m[1] : '';
+  })();
+  const asset = (p) => BASE + '/assets/' + p;
+
   // ==================== 1. 滚动动画 ====================
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
+  let scrollObserver = null;
+  function initScrollAnimations() {
+    if (!('IntersectionObserver' in window)) return;
+    if (scrollObserver) scrollObserver.disconnect();
+    scrollObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
+          scrollObserver.unobserve(entry.target);
         }
       });
     }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
     document.querySelectorAll('h2, h3, p, pre, .admonition, .grid.cards > *').forEach(el => {
       el.classList.add('animate-on-scroll');
-      observer.observe(el);
+      scrollObserver.observe(el);
     });
   }
 
@@ -33,19 +60,12 @@
     console.log('✅ Sakana 不倒翁加载成功！');
   };
 
-  if (!window.sakanaScriptLoaded) {
-    window.sakanaScriptLoaded = true;
-    const oldScript = document.getElementById('sakana-script');
-    if (oldScript) oldScript.remove();
-
-    const script = document.createElement('script');
-    script.id = 'sakana-script';
-    script.src = '/suanfajichu/javascripts/sakana-widget.js?v=2'; 
-    script.onload = window.initSakana;
-    document.head.appendChild(script);
-  } else if (window.sakanaScriptLoaded && typeof SakanaWidget !== 'undefined') {
-    window.initSakana();
+  // CDN 版由 mkdocs.yml 的 extra_javascript 加载，这里只等它就绪，不再二次注入本地脚本
+  function waitForSakana(tries) {
+    if (typeof SakanaWidget !== 'undefined') { window.initSakana(); return; }
+    if (tries > 0) setTimeout(() => waitForSakana(tries - 1), 200);
   }
+  waitForSakana(25);
 
   // ==================== 3. 智能文章页优化 ====================
   function initArticlePage() {
@@ -73,7 +93,7 @@
       if (existingBackBtn) existingBackBtn.remove();
 
       if (article) {
-        const backBtnHtml = `<div style="margin-bottom: 2rem;"><a href="../" class="back-btn">← 返回首页</a></div>`;
+        const backBtnHtml = `<div style="margin-bottom: 2rem;"><a href="${BASE}/" class="back-btn">← 返回首页</a></div>`;
         article.insertAdjacentHTML('afterbegin', backBtnHtml);
       }
     } else {
@@ -124,8 +144,15 @@
 
   // ==================== 5. 左下角萌宠互动（物理引擎+音效版） ====================
   function initPet() {
-    const isHidden = localStorage.getItem('petHidden') === 'true';
-    if (document.getElementById('pet-container')) return;
+    const isHidden = Store.get('petHidden', 'false') === 'true';
+    const existingPet = document.getElementById('pet-container');
+    if (existingPet) {
+      // 召回：把隐藏的容器恢复显示即可，不要 return（否则永远召不回）
+      existingPet.style.display = isHidden ? 'none' : '';
+      const rb = document.getElementById('pet-recall-btn');
+      if (rb) rb.style.display = isHidden ? 'flex' : 'none';
+      return;
+    }
 
     // 召回按钮
     if (!document.getElementById('pet-recall-btn')) {
@@ -135,7 +162,7 @@
       recallBtn.innerHTML = '🐾';
       recallBtn.title = '召唤看板娘';
       recallBtn.onclick = () => {
-        localStorage.setItem('petHidden', 'false');
+        Store.set('petHidden', 'false');
         recallBtn.style.display = 'none';
         initPet();
       };
@@ -157,19 +184,32 @@
     petContainer.style.top = '0';
     petContainer.style.transition = 'none'; 
 
-    const savedSize = parseInt(localStorage.getItem('petSize')) || 80;
-    
+    const savedSize = parseInt(Store.get('petSize', '80')) || 80;
+
     // 物理引擎状态
-    let posX = parseInt(localStorage.getItem('petLeft')) || 20;
-    let posY = parseInt(localStorage.getItem('petTop')) || (window.innerHeight - savedSize - 20);
+    let posX = parseInt(Store.get('petLeft', '20')) || 20;
+    let posY = parseInt(Store.get('petTop', String(window.innerHeight - savedSize - 20))) || (window.innerHeight - savedSize - 20);
     let velX = 0, velY = 0;
-    let isDragging = false, isAnimating = false;
+    let isDragging = false, isAnimating = false, rafId = null;
     let startX, startY, lastMouseX, lastMouseY, dragStartTime;
     const friction = 0.96, bounce = 0.75;
 
-    // 音效
-    const clickAudio = new Audio('/suanfajichu/assets/audio/pop.mp3');
-    clickAudio.volume = 0.5;
+    // 音效：原 pop.mp3 文件不存在，改用 Web Audio 合成短促提示音，零外部依赖
+    let audioCtx = null;
+    function playTone() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+      } catch (e) { /* 音频不可用时静默降级 */ }
+    }
 
     const bubble = document.createElement('div');
     bubble.className = 'pet-bubble';
@@ -181,7 +221,7 @@
     img.id = 'pet-img';
     img.style.width = savedSize + 'px';
     img.style.height = savedSize + 'px';
-    img.src = localStorage.getItem('petImgSrc') || '/suanfajichu/assets/gif/doro.jpg';
+    img.src = Store.get('petImgSrc', asset('gif/doro.jpg')) || asset('gif/doro.jpg');
 
     const controls = document.createElement('div');
     controls.className = 'pet-controls';
@@ -197,19 +237,21 @@
     document.body.appendChild(petContainer);
 
     const defaultTips = ['喵喵喵~', '今天也要加油学算法哦！', '点我干嘛？(｡･ω･｡)', '大肥鱼在偷懒呢~'];
-    let petTips = JSON.parse(localStorage.getItem('petTips')) || defaultTips;
-    let currentTipIndex = parseInt(localStorage.getItem('petTipIndex')) || 0;
+    let petTips = Store.getJSON('petTips', defaultTips);
+    if (!Array.isArray(petTips) || petTips.length === 0) petTips = defaultTips;
+    let currentTipIndex = parseInt(Store.get('petTipIndex', '0')) || 0;
 
     function getNextTip() {
       if (petTips.length === 0) return '点我干嘛？';
+      currentTipIndex = currentTipIndex % petTips.length; // 防止旧索引越界导致 undefined
       const tip = petTips[currentTipIndex];
       currentTipIndex = (currentTipIndex + 1) % petTips.length;
-      localStorage.setItem('petTipIndex', currentTipIndex);
+      Store.set('petTipIndex', String(currentTipIndex));
       return tip;
     }
 
     function updatePhysics() {
-      if (isDragging) return;
+      if (isDragging) { rafId = null; return; }
       velX *= friction; velY *= friction;
       posX += velX; posY += velY;
       const winW = window.innerWidth, winH = window.innerHeight;
@@ -222,23 +264,21 @@
       petContainer.style.transform = `translate(${posX}px, ${posY}px)`;
 
       if (Math.abs(velX) > 0.1 || Math.abs(velY) > 0.1) {
-        requestAnimationFrame(updatePhysics);
+        rafId = requestAnimationFrame(updatePhysics);
       } else {
         isAnimating = false;
-        localStorage.setItem('petLeft', Math.round(posX));
-        localStorage.setItem('petTop', Math.round(posY));
+        rafId = null;
+        Store.set('petLeft', String(Math.round(posX)));
+        Store.set('petTop', String(Math.round(posY)));
       }
     }
 
-    function playSound() {
-      const clone = clickAudio.cloneNode();
-      clone.volume = 0.3;
-      clone.play().catch(e => {});
-    }
+    function playSound() { playTone(); }
 
     petContainer.addEventListener('mousedown', (e) => {
       if (e.target.closest('.pet-controls')) return;
       isDragging = true; isAnimating = false;
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; } // 拖拽时掐断旧动画链
       dragStartTime = Date.now();
       startX = e.clientX - posX; startY = e.clientY - posY;
       lastMouseX = e.clientX; lastMouseY = e.clientY;
@@ -273,7 +313,8 @@
       } else {
         // 算作拖拽抛出
         isAnimating = true;
-        requestAnimationFrame(updatePhysics);
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(updatePhysics);
       }
     });
 
@@ -283,7 +324,7 @@
     document.getElementById('pet-close').addEventListener('click', (e) => {
       e.stopPropagation();
       petContainer.style.display = 'none';
-      localStorage.setItem('petHidden', 'true');
+      Store.set('petHidden', 'true');
       recallBtn.style.display = 'flex';
     });
 
@@ -292,9 +333,9 @@
       e.stopPropagation();
       openSettingsModal(petTips, savedSize.toString(), (newTips, newSize) => {
         petTips = newTips;
-        localStorage.setItem('petTips', JSON.stringify(petTips));
+        Store.set('petTips', JSON.stringify(petTips));
         img.style.width = newSize + 'px'; img.style.height = newSize + 'px';
-        localStorage.setItem('petSize', newSize);
+        Store.set('petSize', newSize);
       });
     });
 
@@ -302,14 +343,14 @@
     document.getElementById('pet-change').addEventListener('click', (e) => {
       e.stopPropagation();
       const presetImages = {
-        '1': '/suanfajichu/assets/gif/doro.jpg',
-        '2': '/suanfajichu/assets/gif/valesa.jpg',
-        '3': '/suanfajichu/assets/gif/ciallo.jpg'
+        '1': asset('gif/doro.jpg'),
+        '2': asset('gif/valesa.jpg'),
+        '3': asset('gif/ciallo.jpg')
       };
       const choice = prompt("输入数字更换角色：\n1. Doro 🐱\n2. 瓦蕾莎 🧝‍♀️\n3. Ciallo 🌸", "1");
       if (choice && presetImages[choice]) {
         img.src = presetImages[choice];
-        localStorage.setItem('petImgSrc', presetImages[choice]);
+        Store.set('petImgSrc', presetImages[choice]);
       }
     });
   }
@@ -443,6 +484,7 @@
     const path = window.location.pathname;
     const isHome = path === '/' || path.endsWith('/suanfajichu/') || path.endsWith('/index.html');
     if (!isHome || sessionStorage.getItem('bootAnimated')) return;
+    if (document.getElementById('envelope-overlay')) return; // 防止 instant 导航重复插入
 
     const overlay = document.createElement('div');
     overlay.id = 'envelope-overlay';
@@ -451,7 +493,7 @@
         <div class="envelope">
           <div class="envelope-back"></div>
           <div class="letter">
-            <img src="/suanfajichu/assets/gif/valesa.jpg" alt="valesa" class="letter-stamp">
+            <img src="${asset('gif/valesa.jpg')}" alt="valesa" class="letter-stamp">
             <div class="letter-text" id="letter-content"></div>
           </div>
           <div class="envelope-flap"></div>
@@ -481,8 +523,7 @@
         let i = 0;
         const typeWriter = () => {
           if (i < text.length) {
-            if (text.charAt(i) === '\n') letterContent.innerHTML += '<br>';
-            else letterContent.innerHTML += text.charAt(i);
+            letterContent.textContent += text.charAt(i);
             i++;
             setTimeout(typeWriter, 100);
           } else {
@@ -532,19 +573,22 @@
       const textarea = document.getElementById('note-textarea');
       const status = document.getElementById('note-save-status');
       textarea.addEventListener('input', () => {
-        localStorage.setItem(pageKey, textarea.value);
         status.textContent = '保存中...';
         clearTimeout(window.noteSaveTimer);
-        window.noteSaveTimer = setTimeout(() => status.textContent = '已自动保存', 500);
+        window.noteSaveTimer = setTimeout(() => {
+          Store.set(pageKey, textarea.value); // 同步 API，放进 debounce 避免逐字阻塞主线程
+          status.textContent = '已自动保存';
+        }, 400);
       });
     }
 
     const textarea = document.getElementById('note-textarea');
-    if (textarea) textarea.value = localStorage.getItem(pageKey) || '';
+    if (textarea) textarea.value = Store.get(pageKey, '');
   }
 
   // ==================== 12. 完美兼容 MkDocs SPA 机制 ====================
   function initAll() {
+    initScrollAnimations();
     initBootAnimation(); 
     initArticlePage();
     init404RandomTip();
@@ -619,16 +663,22 @@
       }
     });
 
-    // 加载用户之前选的颜色
-    const savedTheme = localStorage.getItem('user-bg-theme') || 'theme-default';
-    document.body.className = document.body.className.replace(/theme-\w+/g, '') + ' ' + savedTheme;
+    // 加载用户之前选的颜色（只移除已知主题类，不误伤其他 class）
+    const ALL_THEMES = ['theme-default','theme-sunset','theme-forest','theme-ocean','theme-cyber',
+                        'theme-sakura','theme-lavender','theme-lemon','theme-mist','theme-coral'];
+    const applyTheme = (name) => {
+      document.body.classList.remove.apply(document.body.classList, ALL_THEMES);
+      document.body.classList.add(name);
+    };
+    const savedTheme = Store.get('user-bg-theme', 'theme-default');
+    applyTheme(ALL_THEMES.indexOf(savedTheme) !== -1 ? savedTheme : 'theme-default');
 
     // 绑定选项点击事件
     dropdown.querySelectorAll('.theme-option').forEach(opt => {
       opt.onclick = () => {
         const selectedTheme = opt.getAttribute('data-theme');
-        document.body.className = document.body.className.replace(/theme-\w+/g, '') + ' ' + selectedTheme;
-        localStorage.setItem('user-bg-theme', selectedTheme);
+        applyTheme(selectedTheme);
+        Store.set('user-bg-theme', selectedTheme);
         dropdown.classList.remove('show');
       };
     });

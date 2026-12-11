@@ -20,13 +20,11 @@
 
 /* ===================== 0. 设计变量 ===================== */
 :root {
-  --md-default-bg-color: #f2fbf5 !important;
+  --md-default-bg-color: #f2fbf5;
 
   --mm-accent: #0d9488;
   --mm-accent-dark: #0f766e;
   --mm-card-bg: #ffffff;
-  --mm-text: #1f2937;
-  --mm-text-muted: #64748b;
 
   /* 首页默认：极光流动背景（想改回静态粉蓝，把 --mm-hero-anim 设为 none） */
   --mm-hero-bg: linear-gradient(-45deg, #fdfbfb, #ffb6c1, #add8e6, #f2fbf5);
@@ -35,11 +33,9 @@
 }
 
 [data-md-color-scheme="slate"] {
-  --md-default-bg-color: #1a231b !important;
+  --md-default-bg-color: #1a231b;
 
   --mm-card-bg: #242424;
-  --mm-text: #f3f4f6;
-  --mm-text-muted: #94a3b8;
 
   --mm-hero-bg:
     radial-gradient(circle at 20% 20%, rgba(102, 126, 234, .22) 0%, transparent 50%),
@@ -250,7 +246,7 @@ body:has(.hero-section) .md-content__inner {
   background: rgba(255, 255, 255, .7);
   padding: .5rem 1rem;
   border-radius: 8px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
   font-size: 1rem;
   color: #e83e8c;
   margin-bottom: 3rem;
@@ -267,7 +263,7 @@ body:has(.hero-section) .md-content__inner {
   font-weight: bold;
   border-radius: 25px !important;
   text-decoration: none !important;
-  transition: all .3s cubic-bezier(.25, .8, .25, 1);
+  transition: transform .3s cubic-bezier(.25, .8, .25, 1), box-shadow .3s ease, background .3s ease;
   cursor: pointer;
 }
 .btn-primary {
@@ -491,7 +487,7 @@ body.article-page .md-content { max-width: 900px !important; margin: 0 auto !imp
   font-size: .9rem;
   font-weight: bold;
   text-decoration: none !important;
-  transition: all .25s ease;
+  transition: transform .25s ease, background-color .25s ease, box-shadow .25s ease, color .25s ease;
   border: 1px solid rgba(0, 128, 128, .2);
 }
 .back-btn:hover {
@@ -757,7 +753,7 @@ body.article-page .md-content { max-width: 900px !important; margin: 0 auto !imp
   color: #555;
   font-size: .9rem;
   cursor: pointer;
-  transition: all .2s;
+  transition: border-color .2s, color .2s, background-color .2s;
   margin-bottom: 20px;
 }
 #add-pet-tip:hover { border-color: #0d9488; color: #0d9488; background: #f0fdfa; }
@@ -890,22 +886,22 @@ body.article-page .md-content { max-width: 900px !important; margin: 0 auto !imp
 /* 亮色语法高亮 */
 .md-typeset .highlight .c,
 .md-typeset .highlight .c1,
-.md-typeset .highlight .cm { color: #94a3b8 !important; font-style: italic; }
+.md-typeset .highlight .cm { color: #64748b !important; font-style: italic; }
 .md-typeset .highlight .k,
 .md-typeset .highlight .kd,
 .md-typeset .highlight .kn,
-.md-typeset .highlight .kr { color: #d946ef !important; font-weight: 600; }
+.md-typeset .highlight .kr { color: #a21caf !important; font-weight: 600; }
 .md-typeset .highlight .s,
 .md-typeset .highlight .s1,
 .md-typeset .highlight .s2,
-.md-typeset .highlight .sb { color: #10b981 !important; }
+.md-typeset .highlight .sb { color: #047857 !important; }
 .md-typeset .highlight .mi,
 .md-typeset .highlight .mf,
-.md-typeset .highlight .mh { color: #f59e0b !important; }
+.md-typeset .highlight .mh { color: #b45309 !important; }
 .md-typeset .highlight .n,
 .md-typeset .highlight .nx { color: #334155 !important; }
 .md-typeset .highlight .nf,
-.md-typeset .highlight .nb { color: #0ea5e9 !important; }
+.md-typeset .highlight .nb { color: #0369a1 !important; }
 .md-typeset .highlight .o,
 .md-typeset .highlight .ow,
 .md-typeset .highlight .p { color: #64748b !important; }
@@ -922,12 +918,12 @@ body.article-page .md-content { max-width: 900px !important; margin: 0 auto !imp
 }
 [data-md-color-scheme="slate"] .md-typeset .linenodiv pre {
   background-color: #0f172a !important;
-  color: #475569 !important;
+  color: #7d8ca3 !important;
   border-right: 1px solid #334155 !important;
 }
 [data-md-color-scheme="slate"] .md-typeset .highlight .c,
 [data-md-color-scheme="slate"] .md-typeset .highlight .c1,
-[data-md-color-scheme="slate"] .md-typeset .highlight .cm { color: #64748b !important; }
+[data-md-color-scheme="slate"] .md-typeset .highlight .cm { color: #94a3b8 !important; }
 [data-md-color-scheme="slate"] .md-typeset .highlight .k,
 [data-md-color-scheme="slate"] .md-typeset .highlight .kd,
 [data-md-color-scheme="slate"] .md-typeset .highlight .kn,
@@ -1023,7 +1019,7 @@ body.article-page .md-content { max-width: 900px !important; margin: 0 auto !imp
   padding: 20px;
   box-sizing: border-box;
   box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
-  transition: all .8s cubic-bezier(.25, .8, .25, 1);
+  transition: transform .8s cubic-bezier(.25, .8, .25, 1), z-index .8s ease;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -1183,6 +1179,25 @@ body.article-page .md-content { max-width: 900px !important; margin: 0 auto !imp
 
   .kb-sidebar,
   .kb-main { min-width: 100%; max-width: none; }
+  .kb-cards { grid-template-columns: 1fr; } /* 超窄屏单列，避免 280px 最小列宽溢出 */
+
+  /* 10 个色块在窄屏左右贴边，避免 right:120px 把色块挤出屏幕 */
+  #theme-picker-dropdown {
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    justify-content: center;
+  }
+
+  /* 移动端关闭头部毛玻璃，减少逐帧合成开销 */
+  .md-header {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(255, 255, 255, .97) !important;
+  }
+  [data-md-color-scheme="slate"] .md-header { background: rgba(30, 30, 40, .97) !important; }
+
+  #sakana-widget { width: 120px !important; height: 120px !important; }
 
   .md-content__inner:not(:has(.hero-section)) {
     margin: 1rem !important;
@@ -1193,8 +1208,8 @@ body.article-page .md-content { max-width: 900px !important; margin: 0 auto !imp
   .letter-text { font-size: 1.1rem; }
   #envelope-overlay.is-open .envelope { transform: translateY(10%) scale(1.2); }
 
+  /* 抽屉关闭态用窄屏宽度；.open 由上方更高特异性的规则负责归零 */
   #user-note-drawer { width: min(320px, 85vw); right: calc(-1 * min(320px, 85vw)); }
-  #user-note-drawer.open { right: 0; }
 }
 
 /* ===================== 大肥鱼小图标（替换 emoji） ===================== */
@@ -1211,3 +1226,18 @@ img.fish-icon {
 }
 img.fish-icon:hover { transform: scale(1.18) rotate(-8deg); }
 [data-md-color-scheme="slate"] img.fish-icon { box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+
+/* ===================== 15. 尊重系统「减少动态效果」 ===================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* 背景停在初始状态，不做全屏逐帧渐变 */
+  body:has(.hero-section) {
+    animation: none !important;
+    background-attachment: scroll !important;
+  }
+}
