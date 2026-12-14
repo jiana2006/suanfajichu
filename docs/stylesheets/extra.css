@@ -1081,6 +1081,24 @@ body.article-page .md-content { max-width: 900px !important; margin: 0 auto !imp
   letter-spacing: 1px;
   animation: pulse 1.5s infinite;
   transition: opacity .3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+}
+/* 点击提示的小头像（替换原来的 👆 emoji） */
+.click-hint-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+  animation: hint-nudge 1.2s ease-in-out infinite;
+}
+@keyframes hint-nudge {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50%      { transform: translateY(-4px) rotate(6deg); }
 }
 
 #envelope-overlay.is-open .envelope-flap { transform: rotateX(180deg); z-index: 1; }

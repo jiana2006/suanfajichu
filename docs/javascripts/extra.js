@@ -499,7 +499,7 @@
           <div class="envelope-flap"></div>
           <div class="envelope-front"></div>
         </div>
-        <div class="click-hint" id="click-hint">👆 点击打开信件</div>
+        <div class="click-hint" id="click-hint"><img src="${asset('gif/ciallo.jpg')}" alt="点击" class="click-hint-icon"> 点击打开信件</div>
       </div>
     `;
     document.body.appendChild(overlay);
