@@ -321,3 +321,67 @@ int main(){
     return 0;
 }
 ```
+
+
+这里写一下BFS的模板
+
+```cpp title="BFS模板.cpp"
+#include<bits/stdc++.h>
+using namespace std;
+#define endl '\n'
+typedef long long ll;
+
+int n, m, x, y;
+const int N = 405;
+int dist[N][N];
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	
+	memset(dist, -1, sizeof(dist));
+	
+	cin >> n >> m >> x >> y;
+	x--;
+	y--;
+	int dx[8] = {2, 2, -2, -2, 1, 1, -1, -1};
+	int dy[8] = {1, -1, 1, -1, 2, -2, 2, -2};
+	
+	queue<pair<int, int>> q;
+	dist[x][y] = 0;
+	q.push({x, y});
+	
+	while(!q.empty()){
+		int a = q.front().first;
+		int b = q.front().second;
+		
+		q.pop();
+		
+		for (int i = 0; i < 8; i++){
+			
+			int nx = a + dx[i];
+			int ny = b + dy[i];
+			
+			if(nx >= 0 && nx < n && ny < m && ny >= 0 && dist[nx][ny] == -1){
+				dist[nx][ny] = dist[a][b] + 1;
+				q.push({nx, ny});
+			}
+		}
+		
+	}
+	int shu = 0;
+	
+	for (int i = 0; i < n; i++){
+		for (int j = 0; j < m; j++){
+			shu++;
+			cout << dist[i][j] ;
+			if(j != m - 1) cout << " ";
+		}
+		cout << endl;
+	}
+	
+	return 0;
+}
+
+
+```

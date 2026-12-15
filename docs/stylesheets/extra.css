@@ -1145,7 +1145,21 @@ body.article-page .md-content { max-width: 900px !important; margin: 0 auto !imp
   display: flex;
   flex-direction: column;
 }
-#user-note-drawer.open { right: 0; }
+#user-note-drawer.open { right: 0 !important; }
+
+/* 左边缘拖拽调宽手柄 */
+.note-resize-handle {
+  position: absolute;
+  top: 0;
+  left: -5px;
+  width: 10px;
+  height: 100%;
+  cursor: ew-resize;
+  z-index: 2;
+  background: transparent;
+  transition: background .2s;
+}
+.note-resize-handle:hover { background: rgba(13, 148, 136, .25); }
 
 .note-header {
   display: flex;
@@ -1162,6 +1176,49 @@ body.article-page .md-content { max-width: 900px !important; margin: 0 auto !imp
   cursor: pointer;
   color: var(--md-default-fg-color);
 }
+
+/* 编辑 / 预览 切换标签 */
+.note-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px 0;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+.note-tab {
+  padding: 7px 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--md-default-fg-color--light);
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .2s, border-color .2s;
+}
+.note-tab:hover { color: var(--md-primary-fg-color); }
+.note-tab.active {
+  color: var(--md-primary-fg-color);
+  border-bottom-color: var(--md-primary-fg-color);
+}
+
+/* 速记主体：单栏 / 上下分栏 */
+.note-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.note-body[data-mode="split"] #note-textarea,
+.note-body[data-mode="split"] #note-preview {
+  flex: 1 1 50%;
+  min-height: 0;
+  overflow-y: auto;
+}
+.note-body[data-mode="split"] #note-textarea {
+  border-bottom: 1px dashed var(--md-default-fg-color--lightest);
+}
+
 #note-textarea {
   flex: 1;
   width: 100%;
@@ -1170,18 +1227,63 @@ body.article-page .md-content { max-width: 900px !important; margin: 0 auto !imp
   background: transparent;
   resize: none;
   outline: none;
-  font-family: inherit;
-  font-size: .95rem;
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: .9rem;
   color: var(--md-default-fg-color);
   line-height: 1.6;
+  box-sizing: border-box;
 }
+/* Markdown 预览区（复用 md-typeset 排版，补几个常用元素） */
+#note-preview {
+  flex: 1;
+  width: 100%;
+  overflow-y: auto;
+  padding: 20px;
+  font-size: .95rem;
+  line-height: 1.7;
+  color: var(--md-default-fg-color);
+}
+#note-preview > :first-child { margin-top: 0; }
+#note-preview h1, #note-preview h2, #note-preview h3 {
+  color: var(--md-primary-fg-color);
+  margin: 1.2em 0 .5em;
+}
+#note-preview h1 { font-size: 1.5rem; }
+#note-preview h2 { font-size: 1.3rem; }
+#note-preview h3 { font-size: 1.1rem; }
+#note-preview code {
+  background: rgba(13, 148, 136, .12);
+  padding: .1em .35em;
+  border-radius: 4px;
+  font-size: .9em;
+}
+#note-preview pre {
+  background: #f1f5f9;
+  padding: 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+#note-preview pre code { background: transparent; padding: 0; }
+#note-preview blockquote {
+  border-left: 3px solid var(--md-primary-fg-color);
+  margin: 1em 0;
+  padding: .4em 0 .4em 12px;
+  color: var(--md-default-fg-color--light);
+}
+#note-preview hr { border: none; border-top: 1px solid var(--md-default-fg-color--lightest); margin: 1.5em 0; }
+#note-preview a { color: var(--md-primary-fg-color); }
+.note-empty { opacity: .6; font-style: italic; }
+[data-md-color-scheme="slate"] #note-preview pre { background: #111a14; }
+
 .note-footer {
+  display: flex;
+  justify-content: space-between;
   padding: 10px 20px;
-  text-align: right;
   font-size: .8rem;
   color: #10b981;
   border-top: 1px solid var(--md-default-fg-color--lightest);
 }
+.note-hint { color: var(--md-default-fg-color--light); }
 [data-md-color-scheme="slate"] #user-note-drawer { background: #1a231b; }
 [data-md-color-scheme="slate"] #note-textarea { background: #111a14; color: #eee; }
 

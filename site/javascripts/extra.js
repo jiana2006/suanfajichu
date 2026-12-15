@@ -23,6 +23,61 @@
   })();
   const asset = (p) => BASE + '/assets/' + p;
 
+  // ==================== 0.5 轻量 Markdown 渲染器（笔记预览用，零外部依赖） ====================
+  function renderMiniMarkdown(src) {
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const inline = (s) => {
+      s = esc(s);
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      // 链接只允许安全协议，避免 XSS
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|#[^\s)]*|\/[^\s)]*)\)/g,
+        (m, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+      return s;
+    };
+
+    const lines = String(src || '').split(/\r?\n/);
+    const out = [];
+    let inCode = false, codeBuf = [], listType = null;
+    const flushList = () => { if (listType) { out.push('</' + listType + '>'); listType = null; } };
+
+    for (const line of lines) {
+      if (/^\s*```/.test(line)) {
+        if (inCode) {
+          out.push('<pre><code>' + esc(codeBuf.join('\n')) + '</code></pre>');
+          codeBuf = []; inCode = false;
+        } else { flushList(); inCode = true; }
+        continue;
+      }
+      if (inCode) { codeBuf.push(line); continue; }
+      if (!line.trim()) { flushList(); continue; }
+
+      const h = line.match(/^(#{1,6})\s+(.*)$/);
+      if (h) { flushList(); out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue; }
+      if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { flushList(); out.push('<hr>'); continue; }
+      const q = line.match(/^>\s?(.*)$/);
+      if (q) { flushList(); out.push(`<blockquote>${inline(q[1])}</blockquote>`); continue; }
+
+      const ul = line.match(/^\s*[-*+]\s+(.*)$/);
+      if (ul) {
+        if (listType !== 'ul') { flushList(); out.push('<ul>'); listType = 'ul'; }
+        out.push(`<li>${inline(ul[1])}</li>`); continue;
+      }
+      const ol = line.match(/^\s*\d+\.\s+(.*)$/);
+      if (ol) {
+        if (listType !== 'ol') { flushList(); out.push('<ol>'); listType = 'ol'; }
+        out.push(`<li>${inline(ol[1])}</li>`); continue;
+      }
+      flushList();
+      out.push(`<p>${inline(line)}</p>`);
+    }
+    flushList();
+    if (inCode && codeBuf.length) out.push('<pre><code>' + esc(codeBuf.join('\n')) + '</code></pre>');
+    return out.join('\n') || '<p class="note-empty">（空笔记，切换到编辑写点什么吧）</p>';
+  }
+
   // ==================== 1. 滚动动画 ====================
   let scrollObserver = null;
   function initScrollAnimations() {
@@ -558,28 +613,113 @@
       drawer = document.createElement('div');
       drawer.id = 'user-note-drawer';
       drawer.innerHTML = `
+        <div class="note-resize-handle" id="note-resize-handle" title="拖动调整宽度"></div>
         <div class="note-header">
-          <h3>📝 我的专属笔记</h3>
+          <h3>📝 Markdown 速记</h3>
           <button id="note-close-btn">×</button>
         </div>
-        <textarea id="note-textarea" placeholder="在这里记录你的学习心得...&#10;（笔记会保存在你当前浏览器中）"></textarea>
-        <div class="note-footer"><span id="note-save-status">已自动保存</span></div>
+        <div class="note-tabs">
+          <button class="note-tab active" data-mode="edit">✏️ 编辑</button>
+          <button class="note-tab" data-mode="split">◫ 分栏</button>
+          <button class="note-tab" data-mode="preview">👀 预览</button>
+        </div>
+        <div class="note-body" id="note-body">
+          <textarea id="note-textarea" spellcheck="false" placeholder="# 标题&#10;**粗体** *斜体* \`行内代码\`&#10;- 列表项&#10;> 引用&#10;&#10;支持常见 Markdown 语法，输入自动保存到浏览器"></textarea>
+          <div id="note-preview" class="md-typeset" style="display:none;"></div>
+        </div>
+        <div class="note-footer">
+          <span id="note-save-status">已自动保存</span>
+          <span class="note-hint">Ctrl+S 保存</span>
+        </div>
       `;
       document.body.appendChild(drawer);
+
+      // 恢复上次宽度
+      const savedW = parseInt(Store.get('noteWidth', ''));
+      if (savedW && savedW >= 280 && savedW <= window.innerWidth * 0.9) {
+        drawer.style.width = savedW + 'px';
+        drawer.style.right = -savedW + 'px';
+      }
 
       trigger.onclick = () => drawer.classList.toggle('open');
       document.getElementById('note-close-btn').onclick = () => drawer.classList.remove('open');
 
       const textarea = document.getElementById('note-textarea');
+      const preview = document.getElementById('note-preview');
       const status = document.getElementById('note-save-status');
-      textarea.addEventListener('input', () => {
+      const body = document.getElementById('note-body');
+      const tabs = drawer.querySelectorAll('.note-tab');
+      let noteMode = Store.get('noteMode', 'edit');
+
+      function applyMode(mode) {
+        noteMode = mode;
+        tabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-mode') === mode));
+        body.setAttribute('data-mode', mode);
+        textarea.style.display = mode === 'preview' ? 'none' : 'block';
+        preview.style.display = mode === 'edit' ? 'none' : 'block';
+        if (mode !== 'edit') preview.innerHTML = renderMiniMarkdown(textarea.value);
+        Store.set('noteMode', mode);
+      }
+
+      tabs.forEach(tab => {
+        tab.onclick = () => applyMode(tab.getAttribute('data-mode'));
+      });
+
+      function saveNote() {
         status.textContent = '保存中...';
         clearTimeout(window.noteSaveTimer);
         window.noteSaveTimer = setTimeout(() => {
-          Store.set(pageKey, textarea.value); // 同步 API，放进 debounce 避免逐字阻塞主线程
-          status.textContent = '已自动保存';
+          Store.set(pageKey, textarea.value);
+          status.textContent = '已自动保存 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
         }, 400);
+      }
+
+      textarea.addEventListener('input', () => {
+        saveNote();
+        // 分栏 / 预览模式下实时渲染（轻量渲染器，开销小）
+        if (noteMode !== 'edit') {
+          clearTimeout(window.noteRenderTimer);
+          window.noteRenderTimer = setTimeout(() => {
+            preview.innerHTML = renderMiniMarkdown(textarea.value);
+          }, 120);
+        }
       });
+
+      // Ctrl+S 手动保存
+      textarea.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          clearTimeout(window.noteSaveTimer);
+          Store.set(pageKey, textarea.value);
+          status.textContent = '已手动保存 ' + new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        }
+      });
+
+      // 拖拽左边缘调宽度
+      const handle = document.getElementById('note-resize-handle');
+      let resizing = false, startX = 0, startW = 0;
+      handle.addEventListener('mousedown', (e) => {
+        resizing = true;
+        startX = e.clientX;
+        startW = drawer.getBoundingClientRect().width;
+        document.body.style.cursor = 'ew-resize';
+        e.preventDefault();
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (!resizing) return;
+        const w = Math.max(280, Math.min(window.innerWidth * 0.9, startW + (startX - e.clientX)));
+        drawer.style.width = w + 'px';
+        if (drawer.classList.contains('open')) drawer.style.right = '0';
+        else drawer.style.right = -w + 'px';
+      });
+      document.addEventListener('mouseup', () => {
+        if (!resizing) return;
+        resizing = false;
+        document.body.style.cursor = '';
+        Store.set('noteWidth', String(Math.round(drawer.getBoundingClientRect().width)));
+      });
+
+      applyMode(noteMode);
     }
 
     const textarea = document.getElementById('note-textarea');
