@@ -14,7 +14,7 @@
       --muted: #57606a;
       --border: #d0d7de;
       --accent: #0969da;
-      --code-bg: #f6f8fa;
+      --code-bg: #375572;
       --tag-bg: #ddf4ff;
       --tag-text: #0969da;
     }
