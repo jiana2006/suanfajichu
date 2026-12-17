@@ -108,6 +108,7 @@ nav:
     - 其他: other.md
   - 电脑基础: 
     - windows常用cmd命令: windows-cmd.md
+    - Linux常用命令: linux.md
     
 
 # ⚠️ 原来 plugins 写了三遍，YAML 里后一个会覆盖前一个，

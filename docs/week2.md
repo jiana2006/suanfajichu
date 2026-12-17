@@ -5,6 +5,7 @@
 <h2>最短路径问题：</h2>
 
 1.<h3>Dijkstra算法</h3>
+
 Dijkstra算法是一种贪心算法，用于求解单源最短路径问题。
 
 Dijkstra算法的思路是：每次从当前未访问的节点中选择距离起点最近的节点，将其加入到已访问节点集合中。
@@ -45,78 +46,97 @@ Bellman-Ford算法的思路是：重复n-1次，每次更新所有边的最短�
 dijkstra朴素版：
 
 ```cpp title="dijkstra朴素版 代码"
-
 #include<bits/stdc++.h>
 using namespace std;
+ 
 #define endl '\n'
 typedef long long ll;
-
-const int maxn = 5010;
-const int INF = 1e6;
-
-ll g[maxn][maxn];
-ll dist[maxn];
-bool vis[maxn];
-
-void dijkstra(int s, int n){
-	fill(dist, dist + n + 1, INF);
-	fill(vis, vis + n + 1, false);
-	
-	dist[s] = 0;
-	
-	for (int it = 0; it < n; it++){
-		int u = -1;
-		for (int i = -1; i <= n; i++){
-			if(!vis[i] && (u == -1 || dist[i] < dist[u]))
-			u = i;
-		}
-		if(u == -1 || dist[u] >= INF / 2) break;
-		vis[u] = true;
-		
-		for (int v = 1; v <= n; v++){
-			if(!vis[v] && g[u][v] < INF / 2){
-				if(dist[v] > dist[u] + g[u][v])
-				dist[v] = dist[u] + g[u][v];
-			}
-		}
-		
-	}	
+ 
+const int N = 1e5+10;
+const int M = N * 2;
+const ll INF = 0x3f3f3f3f3f3f3f3fLL;   // ★ 改 ll 大值
+ 
+ll dist[N];                             // ★ int → ll
+int pre[N];
+ 
+int n, m;
+int h[N], nxt[M], to[M], val[M], cnt;
+ 
+void add(int a, int b, int c){
+    to[cnt] = b;
+    val[cnt] = c;
+    nxt[cnt] = h[a];
+    h[a] = cnt++;
 }
-
+ 
+void dijkstra(int s){
+    fill(dist, dist + n + 1, INF);
+    priority_queue<pair<ll,int>, vector<pair<ll,int>>, greater<>> pq;   // ★ pair<ll,int>
+ 
+    dist[s] = 0;
+    pre[s] = 0;
+    pq.push({0, s});
+ 
+    while (!pq.empty()){
+        auto [d, u] = pq.top(); pq.pop();
+        if (d > dist[u]) continue;
+ 
+        for (int i = h[u]; i != -1; i = nxt[i]){
+            int v = to[i], w = val[i];
+            if (dist[v] > d + w){
+                dist[v] = d + w;
+                pre[v] = u;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+}
+ 
 int main(){
-	ios::sync_with_stdio(0);
-	cin.tie(0);
-	
-	int n, m, s, t;
-	cin >> n >> m >> s >> t;
-	
-	for (int i = 1; i <= n; i++){
-		for (int j = 1; j <= n; j++){
-			g[i][j] = (i == j ? 0 : INF);
-		}
-	}
-	
-	for (int i = 0; i < m; i++){
-		int u, v;
-		ll w;
-		cin >> u >> v >> w;
-		g[u][v] = min(g[u][v], w);
-		g[v][u] = min(g[v][u], w);
-	}
-	
-	dijkstra(s, n);
-		
-	cout << (dist[t] >= INF / 2 ? -1 : dist[t]) << endl;
-	
-	return 0;
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+ 
+    cnt = 0;
+    memset(h, -1, sizeof h);
+    cin >> n >> m;
+ 
+    for (int i = 0; i < m; i++){
+        int a, b, c;
+        cin >> a >> b >> c;
+        add(a, b, c);
+        add(b, a, c);
+    }
+ 
+    dijkstra(1);
+ 
+    int t = n;
+ 
+    if (dist[t] == INF){
+        cout << -1 << endl;
+        return 0;
+    }
+ 
+    vector<int> path;
+    for (int x = t; x != 0; x = pre[x]){
+        path.push_back(x);
+    }
+    reverse(path.begin(), path.end());
+ 
+    for (int j = 0; j < (int)path.size(); j++){
+        cout << path[j];
+        if (j + 1 < (int)path.size()) cout << " ";   // ★ 末尾不输出多余空格
+    }
+    cout << endl;
+ 
+    return 0;
 }
-```
 
+```
 
 dijkstra堆优化版：O(mlogn)
 
-```cpp title = "dijkstra堆优化版 代码"
 
+```cpp title="dijkstra堆优化版 代码"
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -190,6 +210,8 @@ int main() {
 
     return 0;
 }
+
+
 ```
 
 
