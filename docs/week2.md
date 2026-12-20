@@ -10,6 +10,8 @@ Dijkstra算法是一种贪心算法，用于求解单源最短路径问题。
 
 
 
+<div style="text-align:center;">
+<img src="../assets/gif/图论.jpg" style="width:280px; max-width:100%;" alt="图论图片"></div>
 
 
 
