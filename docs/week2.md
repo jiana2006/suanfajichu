@@ -3,7 +3,7 @@
 这一周主要是图论。
 
 <div style="text-align:center;">
-<img src="../assets/gif/图论1.jpg" style="width:280px; max-width:100%;" alt="图论1"></div>
+<img src="../assets/gif/图论1.png" style="width:280px; max-width:100%;" alt="图论1"></div>
 
 
 
@@ -664,7 +664,7 @@ int main(){
 
 
 <div style="text-align:center;">
-<img src="../assets/gif/图论3.jpg.jpg" style="width:280px; max-width:100%;" alt="图论3"></div>
+<img src="../assets/gif/图论3.jpg" style="width:280px; max-width:100%;" alt="图论3"></div>
 
 
 下面我们写一下Bellman—Ford算法：
@@ -773,7 +773,7 @@ int main()
 
 
 <div style="text-align:center;">
-<img src="../assets/gif/图论4.jpg.jpg" style="width:280px; max-width:100%;" alt="图论4"></div>
+<img src="../assets/gif/图论4.jpg" style="width:280px; max-width:100%;" alt="图论4"></div>
 
 
 
