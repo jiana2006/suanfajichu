@@ -2,6 +2,10 @@
 
 这一周主要是图论。
 
+<div style="text-align:center;">
+<img src="../assets/gif/图论.jpg" style="width:280px; max-width:100%;" alt="图论"></div>
+
+
 ## 最短路
 
 ### Dijkstra
