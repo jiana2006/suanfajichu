@@ -329,7 +329,8 @@ int main(){
 
 接下来我们学习一下堆排序：
 
-```cpp title = "堆排序.cpp"
+```cpp linenums="1" title="堆排序.cpp"
+
 
 // 对 a[0..n-1] 升序排序：先建大根堆，再逐个把堆顶换到末尾
 void siftDown(int a[], int i, int n) {
@@ -352,7 +353,6 @@ void heapSort(int a[], int n) {
         siftDown(a, 0, i);
     }
 }
-
 
 
 ```
@@ -409,7 +409,7 @@ void heapSort(int a[], int n) {
 </html>
 
 
-```cpp title = "合并果子.cpp"
+```cpp linenums="1" title="合并果子.cpp"
 
 #include<bits/stdc++.h>
 using namespace std;
@@ -503,7 +503,7 @@ int main(){
 </body>
 </html>
 
-```cpp title = "中位数.cpp"
+```cpp linenums="1" title="中位数.cpp"
 
 #include<bits/stdc++.h>
 using namespace std;
@@ -545,3 +545,714 @@ int main(){
 }
 
 ```
+
+这里解释一下i&1的含义。
+
+因为i&1 == 0 表示i是偶数，而奇数时刻输出中位数，所以这里用!(i&1)来判断是否是奇数时刻。
+i&1 表示取i的二进制表示的最低位。如果他的最低位是1，那么i就是奇数。如果他的最低位是0，那么i就是偶数。
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>P1631 序列合并 - 题目</title>
+</head>
+<body>
+
+<h1>P1631 序列合并</h1>
+
+<h2>题目描述</h2>
+
+<p>有两个长度为 <code>N</code> 的<strong>单调不降</strong>序列 <code>A, B</code>，在 <code>A, B</code> 中各取一个数相加可以得到 <code>N<sup>2</sup></code> 个和，求这 <code>N<sup>2</sup></code> 个和中最小的 <code>N</code> 个。</p>
+
+<h2>输入格式</h2>
+
+<p>第一行一个正整数 <code>N</code>；</p>
+
+<p>第二行 <code>N</code> 个整数 <code>A<sub>1..N</sub></code>。</p>
+
+<p>第三行 <code>N</code> 个整数 <code>B<sub>1..N</sub></code>。</p>
+
+<h2>输出格式</h2>
+
+<p>一行 <code>N</code> 个整数，从小到大表示这 <code>N</code> 个最小的和。</p>
+
+<h2>输入输出样例</h2>
+
+<h3>输入 #1</h3>
+<pre><code>3
+2 6 6
+1 4 8</code></pre>
+
+<h3>输出 #1</h3>
+<pre><code>3 6 7</code></pre>
+
+<h2>说明/提示</h2>
+
+<ul>
+<li>对于 <code>50%</code> 的数据，<code>N ≤ 10<sup>3</sup></code>。</li>
+<li>对于 <code>100%</code> 的数据，<code>1 ≤ N ≤ 10<sup>5</sup></code>，<code>1 ≤ A<sub>i</sub>, B<sub>i</sub> ≤ 10<sup>9</sup></code>。</li>
+<li>由于 <code>A, B</code> 均单调不降，可将每个 <code>A<sub>i</sub></code> 与 <code>B<sub>1</sub></code> 的和先放入小根堆，每次取出最小值后，将其对应的下一个 <code>B<sub>j+1</sub></code> 的和推入堆中，重复 <code>N</code> 次即可得到最小的 <code>N</code> 个和。</li>
+<li>时间复杂度为 <code>O(N log N)</code>，注意答案可能较大，建议使用 <code>long long</code>。</li>
+</ul>
+
+</body>
+</html>
+
+我们直接暴力写比如说：
+
+```cpp linenums="1" title="P1631.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+#define endl '\n'
+
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	
+	int n;
+	cin >> n;
+	
+	vector<int> a(n, 0);
+	vector<int> b(n, 0);
+	
+	for (int i = 0; i < n; i++){
+		cin >> a[i];
+	}
+	
+	for (int i = 0; i < n; i++){
+		cin >> b[i];
+	}
+	
+	priority_queue<ll, vector<ll>, greater<ll>> pq;
+	
+	for (int i = 0; i < n; i++){
+		for (int j = 0; j < n; j++){
+			ll sum = a[i] + b[j];
+			pq.push(sum);
+		}
+	}
+	
+	for (int i = 0; i < n; i++){
+		
+		cout << pq.top() << " ";
+		pq.pop();
+	}	
+	
+	return 0;
+}
+
+```
+
+但是这样写肯定是会MLE（空间超限的）
+
+接下来我们优化一下
+
+```cpp linenums="1" title="P1631.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+#define endl '\n'
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	
+	int n;
+	cin >> n;
+	
+	vector<ll> a(n), b(n);
+	for (int i = 0; i < n; i++) cin >> a[i];
+	for (int i = 0; i < n; i++) cin >> b[i];
+	
+	priority_queue<pair<ll, int>, vector<pair<ll, int>>,
+	greater<pair<ll, int>>> pq;
+	vector<int> ptr(n, 0);
+	
+	for (int i = 0; i < n; i++){
+		pq.push({a[i] + b[0], i});
+	} 
+	
+	for (int k = 0; k < n; k++){
+		auto [sum, i] = pq.top();
+		pq.pop();
+		
+		cout << sum << " ";
+		
+		ptr[i]++;
+		if(ptr[i] < n) {
+			pq.push({a[i] + b[ptr[i]], i});
+		}
+	}
+		
+	return 0;
+}
+
+```
+
+这个思想就是小根堆+多路归并。
+
+我解释一下啥是多路归并：
+
+比如说
+```
+A = {1, 4, 7}
+
+B = {2, 5, 8}
+
+C = {3, 6, 9}
+
+```
+现在我们要合并他们为一个有序序列。
+
+合并后：
+```
+1, 2, 3, 4, 5, 6, 7, 8, 9
+```
+
+这个是如何实现的呢？
+
+最简单的方法就是：
+
+每次比较这3个数组当前没有取出的第一个元素，取最小的。
+
+我们写的：
+
+```
+for (int i = 0; i < n; i++){
+    pq.push({a[i] + b[0], i});
+}
+```
+就是这个意思（把每一行的第一个元素放入小根堆）
+
+接下来：
+
+```
+auto [sum, i] = pq.top();
+pq.pop();
+
+cout << sum << " ";
+
+ptr[i]++;
+
+if(ptr[i] < n) {
+    pq.push({a[i] + b[ptr[i]], i});
+}
+```
+
+看一下动画演示吧：
+
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多路归并算法动画演示</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    padding: 25px;
+    background: #f1f5f9;
+    color: #1e293b;
+    font-family: "Microsoft YaHei", sans-serif;
+}
+.container {
+    max-width: 1050px;
+    margin: auto;
+}
+h1 { text-align: center; }
+.subtitle {
+    text-align: center;
+    color: #64748b;
+}
+.panel {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    margin: 18px 0;
+    box-shadow: 0 3px 12px #0000000b;
+}
+h2 { font-size: 19px; margin-top: 0; }
+.array {
+    display: flex;
+    gap: 12px;
+    margin: 12px 0;
+}
+.cell {
+    flex: 1;
+    padding: 14px 5px;
+    text-align: center;
+    border: 2px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 23px;
+    background: #f8fafc;
+    transition: .3s;
+}
+.cell.active {
+    background: #dcfce7;
+    border-color: #16a34a;
+    transform: scale(1.06);
+}
+.cell.next {
+    background: #dbeafe;
+    border-color: #3b82f6;
+}
+.cell.used {
+    opacity: .4;
+}
+.index {
+    font-size: 12px;
+    color: #64748b;
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+    text-align: center;
+}
+td, th {
+    border: 1px solid #e2e8f0;
+    padding: 12px 5px;
+}
+th { background: #f1f5f9; }
+.highlight {
+    background: #dcfce7;
+    color: #15803d;
+    font-weight: bold;
+}
+.heap {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.heap-item {
+    min-width: 100px;
+    padding: 15px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    text-align: center;
+    background: #f8fafc;
+}
+.heap-item:first-child {
+    border-color: #16a34a;
+    background: #dcfce7;
+}
+.heap-item strong {
+    display: block;
+    font-size: 25px;
+}
+.heap-item small { color: #64748b; }
+.output {
+    min-height: 55px;
+    font-size: 27px;
+    color: #16a34a;
+    font-weight: bold;
+    word-break: break-word;
+}
+.ptr {
+    display: flex;
+    gap: 12px;
+}
+.ptr-item {
+    flex: 1;
+    background: #eff6ff;
+    padding: 13px;
+    border-radius: 9px;
+    text-align: center;
+    font-size: 20px;
+}
+.ptr-item b {
+    display: block;
+    color: #2563eb;
+    font-size: 25px;
+}
+.code {
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    line-height: 2;
+    font-family: Consolas, monospace;
+}
+.code-line {
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: pre;
+}
+.code-line.active {
+    background: #334155;
+    color: #4ade80;
+}
+.explain {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 15px;
+    border-radius: 7px;
+    line-height: 1.8;
+}
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+button {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    font-size: 15px;
+}
+button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+button.secondary { background: #64748b; }
+button.green { background: #16a34a; }
+input {
+    padding: 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    width: 65px;
+}
+@media(max-width:600px) {
+    body { padding: 10px; }
+    .panel { padding: 13px; }
+    .array { gap: 5px; }
+    .cell { font-size: 18px; padding: 10px 3px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>多路归并算法动画</h1>
+<p class="subtitle">
+    小根堆 + ptr指针 + 多路归并
+</p>
+
+<div class="panel">
+    <h2>一、测试数据</h2>
+    <p>n = 3</p>
+    <div>数组 a：</div>
+    <div class="array" id="arrayA"></div>
+    <div>数组 b：</div>
+    <div class="array" id="arrayB"></div>
+    <p style="color:#64748b">
+        目标：求所有 a[i] + b[j] 中最小的 n 个数。
+    </p>
+</div>
+
+<div class="panel">
+    <h2>二、二维组合表</h2>
+    <div id="matrix"></div>
+</div>
+
+<div class="panel">
+    <h2>三、小根堆</h2>
+    <p style="color:#64748b">
+        绿色代表堆顶，也就是当前最小值。
+    </p>
+    <div class="heap" id="heap"></div>
+</div>
+
+<div class="panel">
+    <h2>四、ptr 指针数组</h2>
+    <div class="ptr" id="ptr"></div>
+</div>
+
+<div class="panel">
+    <h2>五、代码执行过程</h2>
+    <div class="code" id="code"></div>
+</div>
+
+<div class="panel">
+    <h2>六、程序输出</h2>
+    <div class="output" id="output">等待开始...</div>
+</div>
+
+<div class="panel">
+    <h2>七、执行讲解</h2>
+    <div class="explain" id="explain">
+        点击下一步，开始执行算法。
+    </div>
+    <p id="progress">当前：初始化</p>
+    <div class="controls">
+        <button class="secondary" onclick="prev()">上一步</button>
+        <button onclick="next()">下一步</button>
+        <button class="green" id="play" onclick="togglePlay()">自动播放</button>
+        <button class="secondary" onclick="reset()">重置</button>
+    </div>
+</div>
+
+<div class="panel">
+    <h2>八、算法核心</h2>
+    <p>1. 每行第一个元素进入小根堆。</p>
+    <p>2. 每次取出小根堆的最小值。</p>
+    <p>3. 根据 i 找到元素所在的行。</p>
+    <p>4. ptr[i]++，指针向后移动。</p>
+    <p>5. 将该行下一个元素重新放入小根堆。</p>
+    <p>6. 重复 n 次，得到 n 个最小值。</p>
+</div>
+
+</div>
+
+<script>
+const n = 3;
+const a = [1, 4, 7];
+const b = [2, 3, 6];
+
+const lines = [
+"priority_queue<pair<ll,int>, vector<pair<ll,int>>, greater<pair<ll,int>>> pq;",
+"vector<int> ptr(n, 0);",
+"for (int i = 0; i < n; i++)",
+"    pq.push({a[i] + b[0], i});",
+"for (int k = 0; k < n; k++)",
+"    auto [sum, i] = pq.top();",
+"    pq.pop();",
+"    cout << sum << \" \";",
+"    ptr[i]++;",
+"    if (ptr[i] < n)",
+"        pq.push({a[i] + b[ptr[i]], i});"
+];
+
+let states = [];
+let current = 0;
+let timer = null;
+
+// 建立每个步骤的完整状态
+function buildStates() {
+    let heap = [];
+    let ptr = [0, 0, 0];
+    let output = [];
+
+    function save(title, explain, activeLine, taken, added) {
+        states.push({
+            heap: heap.map(x => ({...x})).sort((x,y) =>
+                x.v-y.v || x.row-y.row),
+            ptr: [...ptr],
+            output: [...output],
+            title,
+            explain,
+            activeLine,
+            taken,
+            added
+        });
+    }
+
+    save(
+        "初始化",
+        "创建小根堆和 ptr 数组。此时所有指针都指向第0列。",
+        [0,1],
+        "暂无",
+        "暂无"
+    );
+
+    // 初始化：每行第一个元素入堆
+    for(let i=0;i<n;i++){
+        heap.push({v:a[i]+b[0],row:i,col:0});
+    }
+
+    save(
+        "初始化小根堆",
+        "每一行的第一个元素进入堆：3、6、9。",
+        [2,3],
+        "暂无",
+        "3、6、9"
+    );
+
+    // 执行 n 次
+    for(let k=0;k<n;k++){
+        heap.sort((x,y)=>x.v-y.v || x.row-y.row);
+
+        const x = heap.shift();
+
+        output.push(x.v);
+
+        save(
+            `第${k+1}轮：取出最小值`,
+            `pq.top() 得到 {${x.v}, ${x.row}}，表示数值${x.v}来自第${x.row}行。pq.pop() 删除它。`,
+            [5,6,7],
+            `{${x.v}, ${x.row}}`,
+            "等待更新"
+        );
+
+        ptr[x.row]++;
+
+        save(
+            `第${k+1}轮：移动指针`,
+            `ptr[${x.row}]++，第${x.row}行的指针移动到第${ptr[x.row]}列。`,
+            [8],
+            `{${x.v}, ${x.row}}`,
+            "等待补充"
+        );
+
+        if(ptr[x.row]<n){
+            let col=ptr[x.row];
+            let val=a[x.row]+b[col];
+
+            heap.push({
+                v:val,
+                row:x.row,
+                col:col
+            });
+
+            save(
+                `第${k+1}轮：新元素入堆`,
+                `计算 a[${x.row}] + b[${col}] = ${a[x.row]} + ${b[col]} = ${val}，把 {${val}, ${x.row}} 放入小根堆。`,
+                [9,10],
+                `{${x.v}, ${x.row}}`,
+                `{${val}, ${x.row}}`
+            );
+        } else {
+            save(
+                `第${k+1}轮：这一行结束`,
+                `ptr[${x.row}] 已经等于 n，没有下一个元素，不需要继续入堆。`,
+                [9],
+                `{${x.v}, ${x.row}}`,
+                "没有新元素"
+            );
+        }
+    }
+}
+
+function renderArrays() {
+    document.getElementById("arrayA").innerHTML =
+        a.map((v,i)=>`
+        <div class="cell">
+            ${v}<div class="index">a[${i}]</div>
+        </div>`).join("");
+
+    document.getElementById("arrayB").innerHTML =
+        b.map((v,i)=>`
+        <div class="cell">
+            ${v}<div class="index">b[${i}]</div>
+        </div>`).join("");
+}
+
+function renderMatrix(s) {
+    let html = `<table><tr><th>a / b</th>`;
+    b.forEach((v,j)=>{
+        html += `<th>b[${j}] = ${v}</th>`;
+    });
+    html += `</tr>`;
+
+    for(let i=0;i<n;i++){
+        html += `<tr><th>a[${i}] = ${a[i]}</th>`;
+
+        for(let j=0;j<n;j++){
+            let used = j < s.ptr[i];
+            let value = a[i]+b[j];
+
+            html += `<td class="${
+                used ? "highlight" : ""
+            }">${value}<br><small>${a[i]}+${b[j]}</small></td>`;
+        }
+        html += `</tr>`;
+    }
+    html += `</table>`;
+
+    document.getElementById("matrix").innerHTML=html;
+}
+
+function render(s) {
+    renderMatrix(s);
+
+    document.getElementById("heap").innerHTML =
+        s.heap.length
+        ? s.heap.map((x,i)=>`
+            <div class="heap-item">
+                <strong>${x.v}</strong>
+                <small>第${x.row}行 / 第${x.col}列</small>
+                ${i===0?'<div style="color:#16a34a">堆顶</div>':''}
+            </div>
+        `).join("")
+        : "<p>堆为空</p>";
+
+    document.getElementById("ptr").innerHTML =
+        s.ptr.map((v,i)=>`
+            <div class="ptr-item">
+                ptr[${i}]
+                <b>${v}</b>
+                <small>下一列</small>
+            </div>
+        `).join("");
+
+    document.getElementById("code").innerHTML =
+        lines.map((line,i)=>`
+            <div class="code-line ${
+                s.activeLine.includes(i)?"active":""
+            }">${line.replaceAll("<","&lt;").replaceAll(">","&gt;")}</div>
+        `).join("");
+
+    document.getElementById("output").textContent =
+        s.output.length ? s.output.join("  ") : "等待输出...";
+
+    document.getElementById("explain").textContent =
+        s.explain;
+
+    document.getElementById("progress").textContent =
+        `${s.title}（步骤 ${current+1}/${states.length}）`;
+}
+
+function next() {
+    if(current<states.length-1){
+        current++;
+        render(states[current]);
+    } else {
+        stopPlay();
+    }
+}
+
+function prev() {
+    if(current>0){
+        current--;
+        render(states[current]);
+    }
+}
+
+function togglePlay() {
+    if(timer){
+        stopPlay();
+        return;
+    }
+
+    document.getElementById("play").textContent="暂停";
+
+    timer=setInterval(()=>{
+        if(current<states.length-1){
+            next();
+        } else {
+            stopPlay();
+        }
+    },1800);
+}
+
+function stopPlay() {
+    clearInterval(timer);
+    timer=null;
+    document.getElementById("play").textContent="自动播放";
+}
+
+function reset() {
+    stopPlay();
+    current=0;
+    render(states[current]);
+}
+
+buildStates();
+renderArrays();
+render(states[0]);
+</script>
+</body>
+</html>
