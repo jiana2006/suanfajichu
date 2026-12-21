@@ -1256,3 +1256,7 @@ render(states[0]);
 </script>
 </body>
 </html>
+
+
+下面我们再练习几题快速排序：
+

@@ -3,6 +3,12 @@
 这一周主要是图论。
 
 <div style="text-align:center;">
+<img src="../assets/gif/图论1.jpg" style="width:280px; max-width:100%;" alt="图论1"></div>
+
+
+
+
+<div style="text-align:center;">
 <img src="../assets/gif/图论.jpg" style="width:280px; max-width:100%;" alt="图论"></div>
 
 
@@ -475,4 +481,526 @@ int main() {
 
     return 0;
 }
+```
+
+<div style="text-align:center;">
+<img src="../assets/gif/图论2.jpg" style="width:280px; max-width:100%;" alt="图论2"></div>
+
+
+
+我们先写一道dijkstra算法的题目：
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>849. Dijkstra求最短路 I</title>
+</head>
+<body>
+
+    <h1>849. Dijkstra求最短路 I</h1>
+
+    <p>给定一个n个点m条边的有向图，图中可能存在重边和自环，所有边权均为正值。</p>
+    <p>请你求出1号点到n号点的最短距离，如果无法从1号点走到n号点，则输出-1。</p>
+
+    <h2>输入格式</h2>
+    <p>第一行包含整数n和m。</p>
+    <p>接下来m行每行包含三个整数x，y，z，表示点x和点y之间存在一条有向边，边长为z。</p>
+
+    <h2>输出格式</h2>
+    <p>输出一个整数，表示1号点到n号点的最短距离。</p>
+    <p>如果路径不存在，则输出-1。</p>
+
+    <h2>数据范围</h2>
+    <p>
+        1 &le; n &le; 500,<br>
+        1 &le; m &le; 10<sup>5</sup>,<br>
+        图中涉及边长均不超过10000。
+    </p>
+
+    <h2>输入样例：</h2>
+    <pre>
+3 3
+1 2 2
+2 3 1
+1 3 4
+    </pre>
+
+    <h2>输出样例：</h2>
+    <pre>
+3
+    </pre>
+
+</body>
+</html>
+
+
+```cpp linenums="1" title="Dijkstra.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 510;
+
+int n, m;
+int g[N][N];
+int dist[N];
+bool st[N];
+
+int dijkstra()
+{
+    memset(dist, 0x3f, sizeof dist);
+    dist[1] = 0;
+
+    for (int i = 0; i < n; i ++ )
+    {
+        int t = -1;
+        for (int j = 1; j <= n; j ++ )
+            if (!st[j] && (t == -1 || dist[t] > dist[j]))
+                t = j;
+
+        st[t] = true;
+
+        for (int j = 1; j <= n; j ++ )
+            dist[j] = min(dist[j], dist[t] + g[t][j]);
+    }
+
+    if (dist[n] == 0x3f3f3f3f) return -1;
+    return dist[n];
+}
+
+int main()
+{
+    cin >> n >> m;
+
+    memset(g, 0x3f, sizeof g);
+
+    while (m -- )
+    {
+        int a, b, c;
+        cin >> a >> b >> c;
+        g[a][b] = min(g[a][b], c);
+    }
+
+    int t = dijkstra();
+
+    cout << t << endl;
+
+    return 0;
+}
+```
+上面的是朴素版的dijkstra算法，时间复杂度为O(n^2)，空间复杂度为O(n)。
+
+下面写一下堆优化版dijkstra算法：
+
+```cpp linenums="1" title="Dijkstra堆优化.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+const int N = 1e5 + 10;
+const int M = 2 * N;
+
+typedef pair<int, int> PII;
+int n, m;
+int h[N], nxt[M], val[M], to[M], cnt;
+
+int dist[N];
+bool vis[N];
+
+void add(int a, int b, int c){
+    to[cnt] = b;
+    val[cnt] = c;
+    nxt[cnt] = h[a];
+    h[a] = cnt++;
+}
+
+int dj(){
+    memset(dist, 0x3f, sizeof(dist));
+    dist[1] = 0;
+    
+    priority_queue<PII, vector<PII>, greater<PII>> heap;
+    heap.push({0, 1});
+    
+    while(heap.size()){
+        auto t = heap.top();
+        heap.pop();
+        
+        int ver = t.second, distance = t.first;
+        if (vis[ver]) continue; 
+        vis[ver] = true;        
+        
+        for (int i = h[ver]; i != -1; i = nxt[i]){
+            int v = to[i];
+            if(dist[v] > distance + val[i]){
+                dist[v] = distance + val[i];
+                heap.push({dist[v], v});
+            }
+        }
+    }
+    
+    if(dist[n] == 0x3f3f3f3f) return -1;
+    return dist[n];
+}
+
+int main(){
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+    
+    cin >> n >> m;
+    
+    memset(h, -1, sizeof(h));
+    while (m --){
+        int a, b, c;
+        cin >> a >> b >> c;
+        add(a, b, c);
+    }
+    
+    cout << dj() << endl;
+    
+    return 0;
+}
+
+```
+
+
+<div style="text-align:center;">
+<img src="../assets/gif/图论3.jpg.jpg" style="width:280px; max-width:100%;" alt="图论3"></div>
+
+
+下面我们写一下Bellman—Ford算法：
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>853. 有边数限制的最短路</title>
+</head>
+<body>
+
+    <h1>853. 有边数限制的最短路</h1>
+
+    <p>给定一个n个点m条边的有向图，图中可能存在重边和自环，<strong>边权可能为负数</strong>。</p>
+    <p>请你求出从1号点到n号点的最多经过k条边的最短距离，如果无法从1号点走到n号点，输出impossible。</p>
+    <p>注意：图中可能<strong>存在负权回路</strong>。</p>
+
+    <h2>输入格式</h2>
+    <p>第一行包含三个整数n，m，k。</p>
+    <p>接下来m行，每行包含三个整数x，y，z，表示点x和点y之间存在一条有向边，边长为z。</p>
+
+    <h2>输出格式</h2>
+    <p>输出一个整数，表示从1号点到n号点的最多经过k条边的最短距离。</p>
+    <p>如果不存在满足条件的路径，则输出“impossible”。</p>
+
+    <h2>数据范围</h2>
+    <p>
+        1 &le; n, k &le; 500,<br>
+        1 &le; m &le; 10000,<br>
+        任意边长的绝对值不超过10000。
+    </p>
+
+    <h2>输入样例：</h2>
+    <pre>
+3 3 1
+1 2 1
+2 3 1
+1 3 3
+    </pre>
+
+    <h2>输出样例：</h2>
+    <pre>
+3
+    </pre>
+
+</body>
+</html>
+
+```cpp linenums="1" title="Bellman-Ford.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+
+const int N = 510, M = 10010;
+
+struct Edge
+{
+    int a, b, c;
+} edges[M];
+
+int n, m, k;
+int dist[N];
+int last[N]; // 备份上一次迭代的距离，防止串联更新
+
+void bellman_ford()
+{
+    memset(dist, 0x3f, sizeof dist);
+    dist[1] = 0;
+
+    for (int i = 0; i < k; i ++ )
+    {
+        memcpy(last, dist, sizeof dist);
+        for (int j = 0; j < m; j ++ )
+        {
+            auto e = edges[j];
+            dist[e.b] = min(dist[e.b], last[e.a] + e.c);
+        }
+    }
+}
+
+int main()
+{
+    ios::sync_with_stdio(false);
+    cin.tie(0);
+
+    cin >> n >> m >> k;
+
+    for (int i = 0; i < m; i ++ )
+    {
+        int a, b, c;
+        cin >> a >> b >> c;
+        edges[i] = {a, b, c};
+    }
+
+    bellman_ford();
+
+    // 因为有负权边，INF 可能被稍微减小，所以用 > 0x3f3f3f3f / 2 判断不可达
+    if (dist[n] > 0x3f3f3f3f / 2) cout << "impossible" << endl;
+    else cout << dist[n] << endl;
+
+    return 0;
+}
+
+```
+
+
+<div style="text-align:center;">
+<img src="../assets/gif/图论4.jpg.jpg" style="width:280px; max-width:100%;" alt="图论4"></div>
+
+
+
+
+下面我们学习一下spfa算法：
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>851. spfa求最短路</title>
+</head>
+<body>
+
+    <h1>851. spfa求最短路</h1>
+
+    <p>给定一个n个点m条边的有向图，图中可能存在重边和自环，<strong>边权可能为负数</strong>。</p>
+    <p>请你求出1号点到n号点的最短距离，如果无法从1号点走到n号点，则输出impossible。</p>
+    <p>数据保证不存在负权回路。</p>
+
+    <h2>输入格式</h2>
+    <p>第一行包含整数n和m。</p>
+    <p>接下来m行每行包含三个整数x，y，z，表示点x和点y之间存在一条有向边，边长为z。</p>
+
+    <h2>输出格式</h2>
+    <p>输出一个整数，表示1号点到n号点的最短距离。</p>
+    <p>如果路径不存在，则输出“impossible”。</p>
+
+    <h2>数据范围</h2>
+    <p>
+        1 &le; n, m &le; 10<sup>5</sup>,<br>
+        图中涉及边长绝对值均不超过10000。
+    </p>
+
+    <h2>输入样例：</h2>
+    <pre>
+3 3
+1 2 5
+2 3 -3
+1 3 4
+    </pre>
+
+    <h2>输出样例：</h2>
+    <pre>
+2
+    </pre>
+
+</body>
+</html>
+
+```cpp linenums="1" title="spfa.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+#define endl '\n'
+typedef long long ll;
+
+const int N = 1e5 + 10;
+const int M = 2 * N;
+
+int n, m;
+int h[N], nxt[M], to[M], val[M], cnt;
+int dist[N];
+bool vis[N];
+
+void add(int a, int b, int c){
+    to[cnt] = b;
+    val[cnt] = c;
+    nxt[cnt] = h[a];
+    h[a] = cnt++;
+}
+
+int spfa(){
+    memset(dist, 0x3f, sizeof dist);
+    dist[1] = 0;
+    
+    queue<int> q;
+    q.push(1);
+    vis[1] = true; 
+    
+    while(q.size()){
+        int t = q.front();
+        q.pop();
+        vis[t] = false;
+        
+        for (int i = h[t]; i != -1; i = nxt[i]){
+            int v = to[i];
+            if (dist[v] > dist[t] + val[i]){
+                dist[v] = dist[t] + val[i];
+                if(!vis[v]){
+                    q.push(v);
+                    vis[v] = true;
+                }
+            }
+        }
+    }
+    
+    if(dist[n] == 0x3f3f3f3f) return -1;
+    return dist[n];
+}
+
+int main(){
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+    
+    cin >> n >> m;
+    memset(h, -1, sizeof h);
+    
+    while(m --){
+        int a, b, c;
+        cin >> a >> b >> c;
+        add(a, b, c);
+    }
+    
+    int t = spfa();
+    
+    if(t == -1) cout << "impossible" << endl;
+    else cout << t << endl;
+    
+    return 0;
+}
+
+```
+
+最后我们学习一下Floyd算法：
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>854. Floyd求最短路</title>
+</head>
+<body>
+
+    <h1>854. Floyd求最短路</h1>
+
+    <p>给定一个n个点m条边的有向图，图中可能存在重边和自环，边权可能为负数。</p>
+    <p>再给定k个询问，每个询问包含两个整数x和y，表示查询从点x到点y的最短距离，如果路径不存在，则输出“impossible”。</p>
+    <p>数据保证图中不存在负权回路。</p>
+
+    <h2>输入格式</h2>
+    <p>第一行包含三个整数n，m，k</p>
+    <p>接下来m行，每行包含三个整数x，y，z，表示点x和点y之间存在一条有向边，边长为z。</p>
+    <p>接下来k行，每行包含两个整数x，y，表示询问点x到点y的最短距离。</p>
+
+    <h2>输出格式</h2>
+    <p>共k行，每行输出一个整数，表示询问的结果，若询问两点间不存在路径，则输出“impossible”。</p>
+
+    <h2>数据范围</h2>
+    <p>
+        1 &le; n &le; 200,<br>
+        1 &le; k &le; n<sup>2</sup><br>
+        1 &le; m &le; 20000,<br>
+        图中涉及边长绝对值均不超过10000。
+    </p>
+
+    <h2>输入样例：</h2>
+    <pre>
+3 3 2
+1 2 1
+2 3 2
+1 3 1
+1 3
+2 1
+    </pre>
+
+    <h2>输出样例：</h2>
+    <pre>
+1
+impossible
+    </pre>
+
+</body>
+</html>
+
+
+```cpp linenums="1" title="floyd.cpp"
+#include<bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+#define endl '\n'
+
+const int N = 210;
+const int INF = 1e9;
+
+int n, m, q;
+int d[N][N];
+
+void floyd(){
+    for (int k = 1; k <= n; k++){
+        for (int i = 1; i <= n; i++){
+            for (int j = 1; j <= n; j++){
+                d[i][j] = min(d[i][j], d[i][k] + d[k][j]);
+            }
+        }
+    }
+}
+
+int main(){
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+    
+    cin >> n >> m >> q;
+    for (int i = 1; i <= n; i++){
+        for (int j = 1; j <= n; j++){
+            if(i == j) d[i][j] = 0;
+            else d[i][j] = INF;
+        }
+    }
+        
+    while (m --){
+        int a, b, w;
+        cin >> a >> b >> w;
+        d[a][b] = min(d[a][b], w); 
+    } 
+
+    floyd(); 
+
+    while(q--){
+        int a, b;
+        cin >> a >> b;
+        if(d[a][b] > INF / 2) cout << "impossible" << endl;
+        else cout << d[a][b] << endl;
+    }
+
+    return 0;
+}
+
 ```
