@@ -492,6 +492,22 @@ int main() {
 
 我们先写一道dijkstra算法的题目：
 
+Dijkstra 的核心不是“每次都找权值最小的边”，而是“每次从未确定最短路的顶点中，选当前到源点距离最小的顶点”，然后用它去松弛相邻边。
+
+标准步骤大致是：
+
+1.源点距离设为 0，其他点设为 ∞；
+
+2.每次从未确定集合中选一个 当前距离最小 的顶点 u；
+
+3.把 u 标记为已确定；
+
+4.对 u 的每条邻边 (u,v) 做松弛：
+如果 dist[u] + w(u,v) < dist[v]，就更新 dist[v]；
+
+5.重复直到所有点确定
+
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -599,6 +615,10 @@ int main()
 
 下面写一下堆优化版dijkstra算法：
 
+
+源点距离设为 0 入堆；每次从堆顶取出当前距离最小的未确定顶点 u，标记已确定；用 u 松弛所有邻边，更新成功就把新距离压堆；重复直到堆空。
+
+
 ```cpp linenums="1" title="Dijkstra堆优化.cpp"
 
 #include<bits/stdc++.h>
@@ -667,6 +687,8 @@ int main(){
 }
 
 ```
+
+pair里面存储的是距离和顶点编号。
 
 
 <div style="text-align:center;">
@@ -1368,3 +1390,198 @@ operator<：重载小于号，表示当前边 < 参数里的另一条边 W
 
 
 下面我们学习二分图
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>最短路径</title>
+</head>
+<body>
+
+  <h1>最短路径</h1>
+
+  <p>给定一张带权无向图，顶点编号为 1 到 n。请找出一条从顶点 1 到顶点 n 的最短路径。</p>
+
+  <p>图中可能存在自环和重边。</p>
+
+  <h2>输入</h2>
+  <p>第一行包含两个整数 n,m（2≤n≤10<sup>5</sup>，0≤m≤10<sup>5</sup>），分别表示顶点数和边数。</p>
+  <p>接下来 m 行，每行包含三个整数 a<sub>i</sub>,b<sub>i</sub>,w<sub>i</sub>（1≤a<sub>i</sub>,b<sub>i</sub>≤n，1≤w<sub>i</sub>≤10<sup>6</sup>），表示顶点 a<sub>i</sub> 和 b<sub>i</sub> 之间有一条长度为 w<sub>i</sub> 的无向边。</p>
+
+  <h2>输出</h2>
+  <p>如果不存在从 1 到 n 的路径，输出 -1。</p>
+  <p>否则，按经过的顺序输出一条最短路径上的顶点编号，以空格分隔。如果有多条最短路径，输出任意一条即可。</p>
+
+  <h2>样例输入</h2>
+
+```
+5 6
+1 2 2
+2 5 5
+2 3 4
+1 4 1
+4 3 3
+3 5 1
+```
+
+  <h2>样例输出</h2>
+```
+1 4 3 5
+```
+
+</body>
+</html>
+
+```cpp linenums="1" title="最短路径.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+#define endl '\n'
+
+typedef pair<ll, int> PII;
+
+int n, m;
+const int N = 2e5 + 10;
+const int M = 2 * N;
+ll dist[N];
+bool vis[N];
+int pre[N];
+
+const ll INF = LLONG_MAX;
+
+int h[N], nxt[M], to[M], val[M], cnt;
+
+void add(int a, int b, int c){
+	to[cnt] = b;
+	val[cnt] = c;
+	nxt[cnt] = h[a];
+	h[a] = cnt++;
+}
+
+
+ll dj(){	
+	fill(dist, dist + n + 1, INF);
+	fill(pre, pre + n + 1, -1);
+	fill(vis, vis + n + 1, false);
+	
+	dist[1] = 0;
+	
+	priority_queue<PII, vector<PII>, greater<PII>> heap;
+	heap.push({0, 1});
+	
+	while(heap.size()){
+		auto t = heap.top();
+		heap.pop();
+		
+		int ver = t.second;
+		ll distance = t.first;
+		if(vis[ver]) continue;
+		vis[ver] = true;
+		
+		for (int i = h[ver]; i != -1; i = nxt[i]){
+			int v = to[i];
+			if(dist[v] > distance + val[i]){
+				dist[v] = distance + val[i];
+				pre[v] = ver;
+				heap.push({dist[v], v});
+			}
+		}
+	}
+	
+	if(dist[n] == INF) return -1;
+	return dist[n];
+}
+
+
+int main(){
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	
+	memset(h, -1, sizeof h);
+	cin >> n >> m;
+	
+	for (int i = 0; i < m; i++){
+		int a, b, c;
+		cin >> a >> b >> c;
+		add(a, b, c);
+		add(b, a, c);
+	}
+	
+	if(dj() == -1){
+		cout << -1 << endl;
+		return 0;
+	}
+	
+	vector<int> path;
+	int cur = n;
+	
+	while(cur != -1){
+		path.push_back(cur);
+		if(cur == 1) break;
+		cur = pre[cur];
+	}
+	
+	reverse(path.begin(), path.end());
+	
+	for (int i = 0; i < (int)path.size(); i++){
+		if(i) cout << ' ';
+		cout << path[i];
+	}
+	cout << endl;
+	
+	return 0;
+}
+
+```
+
+这里解释一下fill函数的含义。
+fill函数：将数组或容器的所有元素都赋值为指定的值。
+```cpp
+fill(dist, dist + n + 1, INF);
+```
+将dist数组的所有元素都赋值为INF，表示初始距离为无穷大。
+
+```
+fill(起始迭代器, 结束迭代器, 值);
+
+```
+
+解释一下heap.push({0, 1});
+
+```
+dist[1] = 0;          // 1 到自己是 0
+heap.push({0, 1});    // 把 (距离0, 顶点1) 入堆
+```
+源点到自己的距离一定是 0，所以第一个元素是 0；源点编号是 1，所以第二个元素是 1。
+
+
+如果题目改成从顶点 s 出发，就写：
+```
+dist[s] = 0;
+heap.push({0, s});
+```
