@@ -2,6 +2,8 @@
 
 这一周主要是图论。
 
+一般我们在稠密图里用邻接矩阵。
+
 <div style="text-align:center;">
 <img src="../assets/gif/图论1.png" style="width:280px; max-width:100%;" alt="图论1"></div>
 
@@ -520,15 +522,19 @@ int main() {
 
     <h2>输入样例：</h2>
     <pre>
+```
 3 3
 1 2 2
 2 3 1
 1 3 4
+```
     </pre>
 
     <h2>输出样例：</h2>
     <pre>
+```
 3
+```
     </pre>
 
 </body>
@@ -1004,3 +1010,361 @@ int main(){
 }
 
 ```
+
+
+<h2>最小生成树</h2>
+
+接下来我们学习最小生成树
+
+
+<div style="text-align:center;">
+<img src="../assets/gif/图论5.png" style="width:280px; max-width:100%;" alt="图论5"></div>
+
+
+
+
+我们先学习Prim算法：
+
+
+
+
+<div style="text-align:center;">
+<img src="../assets/gif/图论6.jpg"  style="width:280px; max-width:100%;" alt="图论6"></div>
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>858. Prim算法求最小生成树</title>
+</head>
+<body>
+
+    <h1>858. Prim算法求最小生成树</h1>
+
+    <p>给定一个n个点m条边的无向图，图中可能存在重边和自环，边权可能为负数。</p>
+    <p>求最小生成树的树边权重之和，如果最小生成树不存在则输出impossible。</p>
+    <p>给定一张边带权的无向图G=(V, E)，其中V表示图中点的集合，E表示图中边的集合，n=|V|，m=|E|。</p>
+    <p>由V中的全部n个顶点和E中n-1条边构成的无向连通子图被称为G的一棵生成树，其中边的权值之和最小的生成树被称为无向图G的最小生成树。</p>
+
+    <h2>输入格式</h2>
+    <p>第一行包含两个整数n和m。</p>
+    <p>接下来m行，每行包含三个整数u，v，w，表示点u和点v之间存在一条权值为w的边。</p>
+
+    <h2>输出格式</h2>
+    <p>共一行，若存在最小生成树，则输出一个整数，表示最小生成树的树边权重之和，如果最小生成树不存在则输出impossible。</p>
+
+    <h2>数据范围</h2>
+    <p>
+        1 &le; n &le; 500,<br>
+        1 &le; m &le; 10<sup>5</sup>,<br>
+        图中涉及边的边权的绝对值均不超过10000。
+    </p>
+
+    <h2>输入样例：</h2>
+    <pre>
+4 5
+1 2 1
+1 3 2
+1 4 3
+2 3 2
+3 4 4
+    </pre>
+
+    <h2>输出样例：</h2>
+    <pre>
+6
+    </pre>
+
+</body>
+</html>
+
+```cpp linenums="1" title="prim.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+#define endl '\n'
+
+const int INF = 0x3f3f3f3f;
+const int N = 510;
+
+int n, m;
+int dist[N];
+bool vis[N];
+int g[N][N];
+
+int prim(){
+    memset(dist, 0x3f, sizeof dist);
+    
+    int res = 0;
+    
+    for (int i = 0; i < n; i++){
+        int t = -1;
+        for (int j = 1; j <= n; j++){
+            if (!vis[j] && (t == -1 || dist[t] > dist[j]))
+                t = j;
+        } 
+        
+        if (i && dist[t] == INF) return INF; 
+        
+        if (i) res += dist[t]; 
+        vis[t] = true;         
+        
+        for (int j = 1; j <= n; j++) 
+            dist[j] = min(dist[j], g[t][j]);
+    }
+    
+    return res; 
+}
+
+int main(){
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+    
+    memset(g, 0x3f, sizeof g);
+    
+    cin >> n >> m;
+    
+    while (m --){
+        int a, b, c;
+        cin >> a >> b >> c;
+        g[a][b] = g[b][a] = min(g[a][b], c);
+    }
+    
+    int t = prim(); 
+    
+    if (t == INF) cout << "impossible" << endl;
+    else cout << t << endl;
+    
+    return 0;
+}
+
+```
+
+这是朴素版的Prim算法，时间复杂度为O(n^2)。
+
+
+下面我们写一下堆优化版的Prim算法。
+
+
+```cpp linenums="1" title="prim_heap.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;
+#define endl '\n'
+
+typedef pair<int, int> PII;
+
+const int INF = 0x3f3f3f3f;
+const int N = 510;
+const int M = 2e5 + 10; // 无向图边数要开 2 * m
+
+int n, m;
+int h[N], nxt[M], to[M], val[M], idx;
+int dist[N];
+bool vis[N];
+
+void add(int a, int b, int c){
+    to[idx] = b;
+    val[idx] = c;
+    nxt[idx] = h[a];
+    h[a] = idx++;
+}
+
+ll prim(){
+    memset(dist, 0x3f, sizeof dist);
+    dist[1] = 0; // 从1号点开始
+
+    priority_queue<PII, vector<PII>, greater<PII>> heap;
+    heap.push({0, 1});
+
+    ll res = 0;
+    int cnt = 0; // 记录加入生成树的点数
+
+    while (heap.size()){
+        auto t = heap.top();
+        heap.pop();
+
+        int d = t.first, u = t.second;
+        if (vis[u]) continue; // 已加入生成树则跳过
+
+        vis[u] = true;
+        res += d;
+        cnt++;
+
+        // 用 u 更新相邻未入树的点
+        for (int i = h[u]; i != -1; i = nxt[i]){
+            int v = to[i], w = val[i];
+            if (!vis[v] && w < dist[v]){
+                dist[v] = w;
+                heap.push({w, v});
+            }
+        }
+    }
+
+    if (cnt < n) return -1; // 图不连通
+    return res;
+}
+
+int main(){
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+
+    cin >> n >> m;
+    memset(h, -1, sizeof h);
+
+    while (m --){
+        int a, b, c;
+        cin >> a >> b >> c;
+        // 无向图建双向边
+        add(a, b, c);
+        add(b, a, c);
+    }
+
+    ll t = prim();
+
+    if (t == -1) cout << "impossible" << endl;
+    else cout << t << endl;
+
+    return 0;
+}
+
+```
+
+这是堆优化版的Prim算法，时间复杂度为O(nlogn)。
+
+
+下面我们写一下Kruskal算法。
+
+
+
+<div style="text-align:center;">
+<img src="../assets/gif/图论7.jpg"  style="width:280px; max-width:100%;" alt="图论7"></div>
+
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>859. Kruskal算法求最小生成树</title>
+</head>
+<body>
+
+    <h1>859. Kruskal算法求最小生成树</h1>
+
+    <p>给定一个n个点m条边的无向图，图中可能存在重边和自环，边权可能为负数。</p>
+    <p>求最小生成树的树边权重之和，如果最小生成树不存在则输出impossible。</p>
+    <p>给定一张边带权的无向图G=(V, E)，其中V表示图中点的集合，E表示图中边的集合，n=|V|，m=|E|。</p>
+    <p>由V中的全部n个顶点和E中n-1条边构成的无向连通子图被称为G的一棵生成树，其中边的权值之和最小的生成树被称为无向图G的最小生成树。</p>
+
+    <h2>输入格式</h2>
+    <p>第一行包含两个整数n和m。</p>
+    <p>接下来m行，每行包含三个整数u，v，w，表示点u和点v之间存在一条权值为w的边。</p>
+
+    <h2>输出格式</h2>
+    <p>共一行，若存在最小生成树，则输出一个整数，表示最小生成树的树边权重之和，如果最小生成树不存在则输出impossible。</p>
+
+    <h2>数据范围</h2>
+    <p>
+        1 &le; n &le; 10<sup>5</sup>,<br>
+        1 &le; m &le; 2 * 10<sup>5</sup>,<br>
+        图中涉及边的边权的绝对值均不超过1000。
+    </p>
+
+    <h2>输入样例：</h2>
+    <pre>
+4 5
+1 2 1
+1 3 2
+1 4 3
+2 3 2
+3 4 4
+    </pre>
+
+    <h2>输出样例：</h2>
+    <pre>
+6
+    </pre>
+
+</body>
+</html>
+
+```cpp linenums="1" title="kruskal.cpp"
+
+#include<bits/stdc++.h>
+using namespace std;
+#define endl '\n'
+typedef long long ll;
+
+const int N = 1e5 + 10;
+const int M = 2e5 + 10; // 修正：边数最大 2*10^5
+
+int n, m;
+int p[N];
+
+struct Edge{
+    int a, b, w;
+    // 修正：operator< 放进结构体内部
+    bool operator< (const Edge &W) const
+    {
+        return w < W.w;
+    }
+} edges[M]; // 修正：边数组开 M 大小
+
+// 修正：补上 int x，find[p[x]] 改为 find(p[x])
+int find(int x) {
+    if (p[x] != x) p[x] = find(p[x]);
+    return p[x];
+}
+    
+int main(){
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+    
+    cin >> n >> m;
+    for (int i = 0; i < m; i++){
+        int a, b, w;
+        cin >> a >> b >> w;
+        edges[i] = {a, b, w};
+    }
+    
+    sort(edges, edges + m);
+    
+    for (int i = 1; i <= n; i++){
+        p[i] = i;
+    }
+    
+    int res = 0, cnt = 0;
+    
+    for (int i = 0; i < m; i++){
+        int a = edges[i].a, b = edges[i].b, w = edges[i].w;
+        
+        a = find(a), b = find(b);
+        if (a != b) 
+        {
+            p[a] = b;
+            res += w;
+            cnt ++;
+        }
+    }
+    
+    if (cnt < n - 1) cout << "impossible" << endl;
+    else cout << res << endl;
+    return 0;
+}
+
+```
+
+这里解释一下operator<的含义。
+
+
+operator<：重载小于号，表示当前边 < 参数里的另一条边 W
+
+
+
+下面我们学习二分图
