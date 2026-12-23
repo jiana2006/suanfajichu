@@ -1585,3 +1585,359 @@ heap.push({0, 1});    // 把 (距离0, 顶点1) 入堆
 dist[s] = 0;
 heap.push({0, s});
 ```
+
+pre 是 前驱数组，用来记录“最短路径上，每个顶点是从哪个顶点走过来的”。因为题目要求输出路径，不是只输出最短距离，所以必须记录它。
+
+pre[v] = u 表示：在最终的最短路径上，到达顶点 v 的前一个顶点是 u。
+
+
+
+
+
+
+
+
+
+
+
+
+<h2>A*算法</h2>
+
+介绍一下A*算法：
+
+
+A*算法，指定源点，指定目标点，求源点到达目标点的最短距离
+
+增加了当前点到终点的预估函数
+
+在堆中根据 从源点出发到达当前点的距离+当前点到终点的预估距离 来进行排序
+
+剩下的所有细节和Dijskra算法完全一致
+
+预估函数要求：当前点到终点的预估距离 <= 当前点到终点的真实最短距离
+
+预估函数是一种吸引力
+
+1）合适的吸引力可以提升算法的速度
+
+2）吸引力过强会出现错误
+
+预估终点距离经常选择：
+
+曼哈顿距离
+
+欧式距离
+
+对角线距离
+
+<div style="text-align:center;">
+<img src="../assets/gif/A星.jpg" style="width:280px; max-width:100%;" alt="A*算法"></div>
+
+
+写一下A*算法的代码
+
+
+```cpp linenums="1" title="A星算法.cpp"
+
+#include <bits/stdc++.h>
+using namespace std;
+
+const int N = 1005;
+const int INF = 0x3f3f3f3f;
+
+struct Node {
+    int x, y, g, f;
+    bool operator<(const Node& o) const { return f > o.f; }
+};
+
+int n, m;
+char grid[N][N];
+int dist[N][N];
+int sx, sy, tx, ty;
+
+// 四方向：曼哈顿；八方向：切比雪夫
+int h(int x, int y) {
+    return abs(x - tx) + abs(y - ty);
+}
+
+int astar() {
+    memset(dist, 0x3f, sizeof dist);
+    priority_queue<Node> pq;
+    dist[sx][sy] = 0;
+    pq.push({sx, sy, 0, h(sx, sy)});
+
+    static const int dx[4] = {-1, 1, 0, 0};
+    static const int dy[4] = {0, 0, -1, 1};
+
+    while (!pq.empty()) {
+        Node cur = pq.top(); pq.pop();
+        int x = cur.x, y = cur.y;
+
+        if (cur.g != dist[x][y]) continue;
+        if (x == tx && y == ty) return cur.g;
+
+        for (int d = 0; d < 4; d++) {
+            int nx = x + dx[d], ny = y + dy[d];
+            if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;
+            if (grid[nx][ny] == '#') continue;
+
+            int ng = cur.g + 1;
+            if (ng < dist[nx][ny]) {
+                dist[nx][ny] = ng;
+                pq.push({nx, ny, ng, ng + h(nx, ny)});
+            }
+        }
+    }
+    return -1;
+}
+
+```
+
+这个和Dijskra算法完全一致，只是增加了当前点到终点的预估距离。
+
+
+
+```cpp linenums="1" title="A星算法.cpp"
+
+#include <bits/stdc++.h>
+using namespace std;
+
+const int MAXN = 1e5 + 5;
+const int INF = 0x3f3f3f3f;
+
+struct Edge { int to, w; };
+vector<Edge> g[MAXN], rg[MAXN];
+
+int n, m, K;
+int S, T;
+int hval[MAXN];   // hval[u] = 到 T 的最短路
+
+void dijkstra() {
+    fill(hval, hval + n + 1, INF);
+    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> pq;
+    hval[T] = 0;
+    pq.push({0, T});
+
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d != hval[u]) continue;
+        for (auto& e : rg[u]) {
+            int v = e.to;
+            if (d + e.w < hval[v]) {
+                hval[v] = d + e.w;
+                pq.push({hval[v], v});
+            }
+        }
+    }
+}
+
+int kthShortest() {
+    dijkstra();
+    if (hval[S] == INF) return -1;   // 不可达
+
+    // cnt[u] = u 被弹出的次数
+    vector<int> cnt(n + 1, 0);
+    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<>> pq;
+
+    pq.push({hval[S], S});           // (f, u)
+
+    while (!pq.empty()) {
+        auto [f, u] = pq.top(); pq.pop();
+        cnt[u]++;
+        if (cnt[T] == K) return f;   // T 第 K 次弹出，f 即第 K 短路
+
+        for (auto& e : g[u]) {
+            int v = e.to;
+            if (cnt[v] < K) {        // 剪枝：每个点最多弹 K 次
+                pq.push({f - hval[u] + e.w + hval[v], v});
+            }
+        }
+    }
+    return -1;
+}
+
+```
+
+来写几题试试
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>第K短路</title>
+</head>
+<body>
+
+    <h1>第K短路</h1>
+
+    <h2>题目描述</h2>
+    <p>给定一张 N 个点（编号 1,2…N），M 条边的有向图，求从起点 S 到终点 T 的第 K 短路的长度，路径允许重复经过点或边。</p>
+    <p><strong>注意：</strong>每条最短路中至少要包含一条边。</p>
+
+    <h2>输入格式</h2>
+    <p>第一行包含两个整数 N 和 M。</p>
+    <p>接下来 M 行，每行包含三个整数 A, B 和 L，表示点 A 与点 B 之间存在有向边，且边长为 L。</p>
+    <p>最后一行包含三个整数 S, T 和 K，分别表示起点 S，终点 T 和第 K 短路。</p>
+
+    <h2>输出格式</h2>
+    <p>输出占一行，包含一个整数，表示第 K 短路的长度，如果第 K 短路不存在，则输出 “-1”。</p>
+
+    <h2>输入输出样例</h2>
+
+    <h3>输入 #1</h3>
+    <pre><code>2 2
+1 2 5
+2 1 4
+1 2 2</code></pre>
+
+    <h3>输出 #1</h3>
+    <pre><code>14</code></pre>
+
+    <h3>输入 #2</h3>
+    <pre><code>2 10
+1 2 42
+1 2 1
+1 1 79
+2 2 65
+2 2 82
+1 2 92
+2 1 28
+2 1 5
+2 1 93
+2 1 17
+1 2 1000</code></pre>
+
+    <h3>输出 #2</h3>
+    <pre><code>89</code></pre>
+
+    <h2>说明/提示</h2>
+    <p>1 ≤ S, T ≤ N ≤ 1000，0 ≤ M ≤ 10<sup>5</sup>，1 ≤ K ≤ 1000，1 ≤ L ≤ 100。</p>
+    <p>模板</p>
+
+</body>
+</html>
+
+
+
+```cpp linenums="1" title="第K短路.cpp"
+
+#include <bits/stdc++.h>
+using namespace std;
+
+using ll = long long;
+const ll INF = (1LL << 62);
+
+struct Edge {
+    int to, w;
+};
+
+int N, M, S, T, K;
+vector<vector<Edge>> g, rg;
+vector<ll> h;   // h[u] = u 到 T 的最短距离
+
+// 反向图跑 Dijkstra，预处理启发函数 h[]
+void dijkstra() {
+    h.assign(N + 1, INF);
+    priority_queue<pair<ll, int>, vector<pair<ll, int>>, greater<pair<ll, int>>> pq;
+
+    h[T] = 0;
+    pq.push({0, T});
+
+    while (!pq.empty()) {
+        auto [d, u] = pq.top();
+        pq.pop();
+
+        if (d != h[u]) continue;
+
+        for (auto &e : rg[u]) {
+            int v = e.to;
+            ll nd = d + e.w;
+            if (nd < h[v]) {
+                h[v] = nd;
+                pq.push({nd, v});
+            }
+        }
+    }
+}
+
+struct Node {
+    ll f, g;
+    int u;
+
+    // 小根堆：按 f 从小到大
+    bool operator<(const Node &o) const {
+        if (f != o.f) return f > o.f;
+        return g > o.g;
+    }
+};
+
+ll astar() {
+    dijkstra();
+
+    if (h[S] == INF) return -1;   // S 到不了 T
+
+    vector<int> cnt(N + 1, 0);    // cnt[u]：u 被弹出的次数
+    priority_queue<Node> pq;
+
+    // 初始状态：从 S 出发，实际代价 0
+    pq.push({h[S], 0, S});
+
+    while (!pq.empty()) {
+        Node cur = pq.top();
+        pq.pop();
+
+        int u = cur.u;
+        ll g = cur.g;
+
+        // 题目要求路径至少包含一条边：
+        // 若 S == T，初始空路径不能算作答案，但需要继续扩展出边
+        bool emptyPath = (S == T && u == T && g == 0);
+
+        if (!emptyPath) {
+            cnt[u]++;
+
+            // T 第 K 次被弹出，当前 g 就是第 K 短路
+            if (u == T && cnt[T] == K) return g;
+
+            // 每个点最多弹出 K 次，剪枝
+            if (cnt[u] > K) continue;
+        }
+
+        for (auto &e : g[u]) {
+            int v = e.to;
+
+            if (h[v] == INF) continue;     // v 到不了 T
+            if (cnt[v] >= K) continue;     // v 已经弹出 K 次，不再压入
+
+            ll ng = g + e.w;
+            ll nf = ng + h[v];
+            pq.push({nf, ng, v});
+        }
+    }
+
+    return -1;   // 第 K 短路不存在
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    cin >> N >> M;
+
+    g.assign(N + 1, {});
+    rg.assign(N + 1, {});
+
+    for (int i = 0; i < M; i++) {
+        int a, b, l;
+        cin >> a >> b >> l;
+        g[a].push_back({b, l});    // 正向边
+        rg[b].push_back({a, l});   // 反向边
+    }
+
+    cin >> S >> T >> K;
+
+    cout << astar() << '\n';
+    return 0;
+}
+
+```
