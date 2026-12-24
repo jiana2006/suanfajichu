@@ -1076,3 +1076,34 @@ SELECT 字段列表 FROM 表名1 [INNER] JOIN 表名2 ON 关系条件;
 是使用Java语言操作关系数据库的一套API。
 
 
+<h2>JDBC API</h2>
+
+<b>1.DriverManager(驱动管理类)作用：</b>
+
+(1).注册驱动
+
+(2).获取数据库连接
+
+1.url:连接路径
+语法：jdbc:mysql://ip地址(域名)：端口号/数据库名?用户名&密码&数据库编码&时间格式
+示例：jdbc:mysql://127.0.0.1:3306/mydb
+
+细节：
+
+如果连接的是本机mysql服务器，并且mysql服务器的端口号是3306，则url可以简写为：jdbc:mysql:///数据库名称？参数键值对
+
+配置use SSL=false参数，禁用安全连接方式，解决警告提示
+
+
+<b>2.Connection(连接类)作用：</b>
+
+1.获取执行SQL语句的对象
+
+2.管理事务
+
+
+3.Statement
+
+4.ResultSet
+
+5.PreparedStatement
