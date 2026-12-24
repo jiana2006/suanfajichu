@@ -1057,3 +1057,22 @@ SELECT 字段列表 FROM 表名1 [INNER] JOIN 表名2 ON 关系条件;
 
 
 2.内连接查询示例：
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h2>JDBC</h2>
+
+概念：JDBC就是Java Database Connectivity，是Java提供的数据库连接规范。
+是使用Java语言操作关系数据库的一套API。
+
+
