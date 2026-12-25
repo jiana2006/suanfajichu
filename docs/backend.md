@@ -1099,11 +1099,75 @@ SELECT 字段列表 FROM 表名1 [INNER] JOIN 表名2 ON 关系条件;
 
 1.获取执行SQL语句的对象
 
+  普通执行SQL对象
+
+  statement createStatement()
+
 2.管理事务
 
+MySQL 事务管理
 
-3.Statement
+开启事务：BEGIN；/START TRANSACTION；
 
-4.ResultSet
+提交事务：COMMIT；
 
-5.PreparedStatement
+回滚事务：ROLLBACK；
+
+JDBC 事务管理：Connection接口中定义了3个对应的方法
+
+开启事务：setAutoCommit(boolean autoCommmit) : true为自动提交事务；false为手动提交事务
+
+提交事务：commit() : 提交当前事务
+
+回滚事务：rollback() : 回滚当前事务
+
+<b>3.Statement</b>
+
+Statement作用：
+
+1.执行SQL语句
+
+执行SQL语句：
+
+int executeUpdate(sql) : 执行DML\DDL语句
+
+返回值：（1）DML语句影响的行数
+
+（2）DDL语句执行后，执行成功也可能返回0
+
+ResultSet executeQuery(sql) : 执行查询语句
+
+返回值：查询语句执行结果的ResultSet对象
+
+4.处理查询结果
+
+5.关闭资源
+
+<b>4.ResultSet</b>
+
+ResultSet(结果集对象)作用：
+
+1.封装了DQL查询语句的结果
+
+ResultSet stmt.executeQuery(sql):执行DQL语句，返回查询结果的ResultSet对象
+
+获取查询结果
+
+boolean next() : (1)将光标从当前位置向前移动一行，返回true；(2)如果没有下一行，返回false
+
+getXXX(参数) ： 获取数据
+
+xxx：数据类型；如：int getInt(参数)；String getString(参数)
+
+参数：列索引；从1开始
+
+<b>5.PreparedStatement</b>
+
+PreparedStatement(预编译语句对象)作用：
+
+1.预编译SQL语句并执行：预防SQL注入问题
+
+SQL注入
+
+SQL注入是通过操作输入来修改事先定义好的SQL语句，用以达到执行代码对服务器进行攻击的方法。
+
