@@ -1227,3 +1227,67 @@ Maven是一个基于Java的项目构建工具，用于管理Java项目的构建�
 
 <div style="text-align:center;">
 <img src="../assets/gif/Maven.png" style="width:280px; max-width:100%;" alt="Maven项目结构"></div>
+
+<h3>Maven基本使用</h3>
+
+常用命令：
+
+compile: 编译项目
+
+clean: 清理项目
+
+test: 测试项目
+
+package: 打包项目
+
+install: 安装项目
+
+<h3>Maven生命周期</h3>
+
+Maven对项目构建的生命周期划分为3套：
+
+1. clean生命周期  ： 清理工作
+
+2. default生命周期  ： 核心工作，例如编译，测试，打包，安装等
+
+3. site生命周期  ： 产生报告，发布站点等
+
+
+<h2>MyBatis</h2>
+
+MyBatis是一款优秀的持久层框架，用于简化JDBC开发
+
+MyBatis本是Apache的一个开源项目，由Apache Software Foundation维护。
+
+持久层：
+
+负责将数据到保存数据库的那一层代码
+
+JavaEE三层架构：表现层、业务层、持久层
+
+框架：
+
+框架就是一个半成品软件，是一套可重用的、通用的、软件基础代码模型。
+
+在框架的基础之上构建软件编写更加高效、规范、通用、可扩展。
+
+<h2>Mapper代理开发</h2>
+
+目的：
+
+解决原生方式中的硬编码问题
+
+简化后期执行SQL语句的代码量
+
+<h2>Web</h2>
+
+静态资源： HTML、CSS、JavaScript、图片、字体等负责展示网页内容。
+
+动态资源： Servlet、JSP、EL表达式等负责处理用户请求，生成响应。
+
+数据库：MySQL、Oracle、PostgreSQL等负责存储数据
+
+<h2>HTTP</h2>
+
+HyperText Transfer Protocol（HTTP）超文本传输协议，规定了浏览器和服务器之间数据传输的格式和规则。
+
