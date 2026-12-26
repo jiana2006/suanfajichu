@@ -1291,3 +1291,891 @@ JavaEE三层架构：表现层、业务层、持久层
 
 HyperText Transfer Protocol（HTTP）超文本传输协议，规定了浏览器和服务器之间数据传输的格式和规则。
 
+HTTP协议特点：
+
+1.基于TCP/IP协议：面向连接，安全
+
+2.基于请求-响应模型：一次请求对应一次响应
+
+3.HTTP协议是无状态的：每次请求都是独立的，服务器不会记住之前的请求。
+
+缺点：多次请求不能共享数据
+
+优点：速度快
+
+<h2>HTTP-请求数据格式</h2>
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>常见 HTTP 请求格式详解</title>
+    <style>
+        :root {
+            --bg: #f6f8fa;
+            --card: #ffffff;
+            --text: #24292f;
+            --muted: #57606a;
+            --border: #d0d7de;
+            --code-bg: #0d1117;
+            --code-text: #c9d1d9;
+            --accent: #0969da;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1, h2, h3 { margin-top: 0; }
+        h1 {
+            font-size: 2rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+        }
+        h2 {
+            font-size: 1.4rem;
+            margin-top: 32px;
+            padding-left: 10px;
+            border-left: 4px solid var(--accent);
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        code {
+            font-family: Consolas, Monaco, monospace;
+            background: rgba(175,184,193,0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+            font-size: inherit;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background: #f0f3f6;
+            font-weight: 600;
+        }
+        .method {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #fff;
+            text-align: center;
+            min-width: 60px;
+        }
+        .get { background: #1f883d; }
+        .post { background: #0969da; }
+        .put { background: #9a6700; }
+        .patch { background: #8250df; }
+        .delete { background: #cf222e; }
+        .note {
+            background: #fff8c5;
+            border-left: 4px solid #d4a72c;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin: 12px 0;
+        }
+        .form-demo {
+            border: 1px dashed var(--border);
+            padding: 16px;
+            border-radius: 6px;
+            background: #fafbfc;
+        }
+        input, button {
+            padding: 8px 12px;
+            margin: 4px 0;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+        button {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>常见 HTTP 请求格式详解</h1>
+
+    <!-- 1. 请求基本结构 -->
+    <h2>1. HTTP 请求基本结构</h2>
+    <div class="card">
+        <p>一个标准的 HTTP 请求报文由以下四部分组成：</p>
+        <pre><code>请求行 (Request Line)
+请求头 (Request Headers)
+空行 (Empty Line)
+请求体 (Request Body，可选)</code></pre>
+
+        <h3>示例结构说明</h3>
+        <pre><code>GET /api/users?id=1001 HTTP/1.1      <span style="color:#7ee787;">← 请求行：方法 + 路径?参数 + 协议版本</span>
+Host: example.com                     <span style="color:#7ee787;">← 请求头开始</span>
+User-Agent: Mozilla/5.0
+Accept: application/json
+Authorization: Bearer token123
+                                      <span style="color:#7ee787;">← 空行（必须有）</span>
+{ "name": "张三" }                    <span style="color:#7ee787;">← 请求体（可选）</span></code></pre>
+    </div>
+
+    <!-- 2. 常见请求方法 -->
+    <h2>2. 常见 HTTP 请求方法</h2>
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>方法</th>
+                    <th>用途</th>
+                    <th>是否含请求体</th>
+                    <th>幂等性</th>
+                    <th>典型路径示例</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="method get">GET</span></td>
+                    <td>获取资源</td>
+                    <td>通常无</td>
+                    <td>是</td>
+                    <td><code>GET /users?page=1</code></td>
+                </tr>
+                <tr>
+                    <td><span class="method post">POST</span></td>
+                    <td>创建资源 / 提交数据</td>
+                    <td>有</td>
+                    <td>否</td>
+                    <td><code>POST /users</code></td>
+                </tr>
+                <tr>
+                    <td><span class="method put">PUT</span></td>
+                    <td>全量更新资源</td>
+                    <td>有</td>
+                    <td>是</td>
+                    <td><code>PUT /users/1001</code></td>
+                </tr>
+                <tr>
+                    <td><span class="method patch">PATCH</span></td>
+                    <td>局部更新资源</td>
+                    <td>有</td>
+                    <td>通常否</td>
+                    <td><code>PATCH /users/1001</code></td>
+                </tr>
+                <tr>
+                    <td><span class="method delete">DELETE</span></td>
+                    <td>删除资源</td>
+                    <td>通常无</td>
+                    <td>是</td>
+                    <td><code>DELETE /users/1001</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 3. 常见原始请求报文示例 -->
+    <h2>3. 常见原始请求报文示例</h2>
+
+    <h3>3.1 GET 请求（查询参数）</h3>
+    <div class="card">
+<pre><code>GET /search?keyword=maven&amp;page=2 HTTP/1.1
+Host: www.example.com
+User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+Accept: text/html,application/xhtml+xml
+Accept-Language: zh-CN,zh;q=0.9
+Connection: keep-alive</code></pre>
+        <div class="note">
+            GET 请求的参数直接拼接在 URL 的 <code>?</code> 后面，多个参数用 <code>&amp;</code> 连接。
+        </div>
+    </div>
+
+    <h3>3.2 POST 请求（JSON 请求体）</h3>
+    <div class="card">
+<pre><code>POST /api/users HTTP/1.1
+Host: api.example.com
+Content-Type: application/json; charset=utf-8
+Content-Length: 54
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+{
+  "username": "alice",
+  "password": "123456",
+  "email": "alice@example.com"
+}</code></pre>
+    </div>
+
+    <h3>3.3 POST 请求（表单提交）</h3>
+    <div class="card">
+<pre><code>POST /login HTTP/1.1
+Host: www.example.com
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 31
+
+username=alice&amp;password=123456</code></pre>
+    </div>
+
+    <h3>3.4 PUT 请求（全量更新）</h3>
+    <div class="card">
+<pre><code>PUT /api/users/1001 HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+Content-Length: 45
+
+{
+  "username": "alice_new",
+  "age": 26
+}</code></pre>
+    </div>
+
+    <h3>3.5 DELETE 请求</h3>
+    <div class="card">
+<pre><code>DELETE /api/users/1001 HTTP/1.1
+Host: api.example.com
+Authorization: Bearer token123</code></pre>
+    </div>
+
+    <!-- 4. HTML 表单触发的 HTTP 请求 -->
+    <h2>4. HTML 表单如何触发 HTTP 请求</h2>
+    <div class="card">
+        <p>浏览器中的 <code>&lt;form&gt;</code> 默认会以 <code>application/x-www-form-urlencoded</code> 格式发送 GET 或 POST 请求：</p>
+
+<pre><code>&lt;!-- GET 请求：参数会拼接到 URL 后 --&gt;
+&lt;form action="/search" method="get"&gt;
+    &lt;input type="text" name="keyword" placeholder="输入关键词"&gt;
+    &lt;button type="submit"&gt;搜索&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;!-- POST 请求：参数放在请求体中 --&gt;
+&lt;form action="/login" method="post"&gt;
+    &lt;input type="text" name="username" placeholder="用户名"&gt;
+    &lt;input type="password" name="password" placeholder="密码"&gt;
+    &lt;button type="submit"&gt;登录&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+
+        <div class="form-demo">
+            <p><strong>表单演示（点击提交会改变当前页面 URL 参数）：</strong></p>
+            <form action="" method="get">
+                <input type="text" name="keyword" placeholder="输入关键词">
+                <button type="submit">GET 提交</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. 常见请求头 -->
+    <h2>5. 常见请求头字段</h2>
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>请求头</th>
+                    <th>说明</th>
+                    <th>示例值</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>Host</code></td>
+                    <td>目标服务器域名（HTTP/1.1 必填）</td>
+                    <td><code>www.example.com</code></td>
+                </tr>
+                <tr>
+                    <td><code>User-Agent</code></td>
+                    <td>客户端浏览器/工具标识</td>
+                    <td><code>Mozilla/5.0 ...</code></td>
+                </tr>
+                <tr>
+                    <td><code>Accept</code></td>
+                    <td>客户端可接收的响应类型</td>
+                    <td><code>application/json</code></td>
+                </tr>
+                <tr>
+                    <td><code>Content-Type</code></td>
+                    <td>请求体的数据格式</td>
+                    <td><code>application/json</code></td>
+                </tr>
+                <tr>
+                    <td><code>Content-Length</code></td>
+                    <td>请求体的字节长度</td>
+                    <td><code>54</code></td>
+                </tr>
+                <tr>
+                    <td><code>Authorization</code></td>
+                    <td>身份认证信息</td>
+                    <td><code>Bearer xxxxx</code></td>
+                </tr>
+                <tr>
+                    <td><code>Cookie</code></td>
+                    <td>客户端携带的 Cookie</td>
+                    <td><code>sessionid=abc123</code></td>
+                </tr>
+                <tr>
+                    <td><code>Connection</code></td>
+                    <td>连接管理方式</td>
+                    <td><code>keep-alive</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>
+
+<h3>HTTP-响应数据格式</h3>
+
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>常见 HTTP 响应数据格式详解</title>
+    <style>
+        :root {
+            --bg: #f6f8fa;
+            --card: #ffffff;
+            --text: #24292f;
+            --muted: #57606a;
+            --border: #d0d7de;
+            --code-bg: #0d1117;
+            --code-text: #c9d1d9;
+            --accent: #0969da;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1, h2, h3 { margin-top: 0; }
+        h1 {
+            font-size: 2rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+        }
+        h2 {
+            font-size: 1.4rem;
+            margin-top: 32px;
+            padding-left: 10px;
+            border-left: 4px solid var(--accent);
+        }
+        h3 {
+            font-size: 1.1rem;
+            margin-top: 20px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 16px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 12px 0;
+        }
+        code {
+            font-family: Consolas, Monaco, monospace;
+            background: rgba(175,184,193,0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+            font-size: inherit;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f0f3f6;
+            font-weight: 600;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #fff;
+            text-align: center;
+            min-width: 56px;
+        }
+        .s1xx { background: #57606a; }
+        .s2xx { background: #1f883d; }
+        .s3xx { background: #0969da; }
+        .s4xx { background: #9a6700; }
+        .s5xx { background: #cf222e; }
+        .note {
+            background: #ddf4ff;
+            border-left: 4px solid #0969da;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin: 12px 0;
+        }
+        .warn {
+            background: #fff8c5;
+            border-left: 4px solid #d4a72c;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin: 12px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>常见 HTTP 响应数据格式详解</h1>
+
+    <!-- 1. 基本结构 -->
+    <h2>1. HTTP 响应基本结构</h2>
+    <div class="card">
+        <p>一个标准的 HTTP 响应报文由以下四部分组成：</p>
+        <pre><code>状态行 (Status Line)
+响应头 (Response Headers)
+空行 (Empty Line)
+响应体 (Response Body，可选)</code></pre>
+
+        <h3>示例结构说明</h3>
+        <pre><code>HTTP/1.1 200 OK                        <span style="color:#7ee787;">← 状态行：协议版本 + 状态码 + 状态描述</span>
+Content-Type: application/json          <span style="color:#7ee787;">← 响应头开始</span>
+Content-Length: 45
+Date: Sat, 26 Dec 2026 12:00:00 GMT
+Cache-Control: no-cache
+                                        <span style="color:#7ee787;">← 空行（必须有）</span>
+{ "id": 1001, "name": "张三" }          <span style="color:#7ee787;">← 响应体（可选）</span></code></pre>
+    </div>
+
+    <!-- 2. 常见状态码 -->
+    <h2>2. 常见 HTTP 状态码</h2>
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>状态码</th>
+                    <th>类别</th>
+                    <th>含义</th>
+                    <th>典型场景</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge s1xx">101</span></td>
+                    <td>1xx 信息</td>
+                    <td>Switching Protocols</td>
+                    <td>WebSocket 协议升级</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s2xx">200</span></td>
+                    <td>2xx 成功</td>
+                    <td>OK</td>
+                    <td>请求成功，返回数据</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s2xx">201</span></td>
+                    <td>2xx 成功</td>
+                    <td>Created</td>
+                    <td>POST 创建资源成功</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s2xx">204</span></td>
+                    <td>2xx 成功</td>
+                    <td>No Content</td>
+                    <td>DELETE/PUT 成功且无返回体</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s3xx">301</span></td>
+                    <td>3xx 重定向</td>
+                    <td>Moved Permanently</td>
+                    <td>永久重定向到新地址</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s3xx">302</span></td>
+                    <td>3xx 重定向</td>
+                    <td>Found</td>
+                    <td>临时重定向</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s3xx">304</span></td>
+                    <td>3xx 缓存</td>
+                    <td>Not Modified</td>
+                    <td>资源未变化，使用本地缓存</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s4xx">400</span></td>
+                    <td>4xx 客户端错误</td>
+                    <td>Bad Request</td>
+                    <td>请求参数格式错误</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s4xx">401</span></td>
+                    <td>4xx 客户端错误</td>
+                    <td>Unauthorized</td>
+                    <td>未登录或 Token 无效</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s4xx">403</span></td>
+                    <td>4xx 客户端错误</td>
+                    <td>Forbidden</td>
+                    <td>已登录但无权限访问</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s4xx">404</span></td>
+                    <td>4xx 客户端错误</td>
+                    <td>Not Found</td>
+                    <td>资源不存在</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s4xx">405</span></td>
+                    <td>4xx 客户端错误</td>
+                    <td>Method Not Allowed</td>
+                    <td>请求方法不被支持</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s5xx">500</span></td>
+                    <td>5xx 服务端错误</td>
+                    <td>Internal Server Error</td>
+                    <td>服务器内部异常</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s5xx">502</span></td>
+                    <td>5xx 服务端错误</td>
+                    <td>Bad Gateway</td>
+                    <td>网关收到无效响应</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s5xx">503</span></td>
+                    <td>5xx 服务端错误</td>
+                    <td>Service Unavailable</td>
+                    <td>服务过载或维护中</td>
+                </tr>
+                <tr>
+                    <td><span class="badge s5xx">504</span></td>
+                    <td>5xx 服务端错误</td>
+                    <td>Gateway Timeout</td>
+                    <td>网关等待上游超时</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 3. 常见响应体数据格式 -->
+    <h2>3. 常见响应体（Body）数据格式</h2>
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Content-Type</th>
+                    <th>格式</th>
+                    <th>说明</th>
+                    <th>常见场景</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>application/json</code></td>
+                    <td>JSON</td>
+                    <td>现代 REST API 最常用</td>
+                    <td>接口数据返回</td>
+                </tr>
+                <tr>
+                    <td><code>text/html</code></td>
+                    <td>HTML</td>
+                    <td>网页文档</td>
+                    <td>浏览器访问页面</td>
+                </tr>
+                <tr>
+                    <td><code>text/plain</code></td>
+                    <td>纯文本</td>
+                    <td>无格式文本</td>
+                    <td>简单文本、日志</td>
+                </tr>
+                <tr>
+                    <td><code>application/xml</code> / <code>text/xml</code></td>
+                    <td>XML</td>
+                    <td>结构化标记语言</td>
+                    <td>传统接口、SOAP、RSS</td>
+                </tr>
+                <tr>
+                    <td><code>application/octet-stream</code></td>
+                    <td>二进制流</td>
+                    <td>任意二进制数据</td>
+                    <td>文件下载</td>
+                </tr>
+                <tr>
+                    <td><code>image/png</code> / <code>image/jpeg</code></td>
+                    <td>图片</td>
+                    <td>图像二进制</td>
+                    <td>图片资源</td>
+                </tr>
+                <tr>
+                    <td><code>application/pdf</code></td>
+                    <td>PDF</td>
+                    <td>PDF 文档</td>
+                    <td>PDF 预览/下载</td>
+                </tr>
+                <tr>
+                    <td><code>text/event-stream</code></td>
+                    <td>SSE 事件流</td>
+                    <td>服务器单向推送</td>
+                    <td>实时消息、AI 流式输出</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 4. 原始响应报文示例 -->
+    <h2>4. 常见原始响应报文示例</h2>
+
+    <h3>4.1 JSON 响应（200 OK）</h3>
+    <div class="card">
+<pre><code>HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 68
+Date: Sat, 26 Dec 2026 12:00:00 GMT
+Server: nginx/1.24.0
+
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "id": 1001,
+    "name": "张三"
+  }
+}</code></pre>
+    </div>
+
+    <h3>4.2 HTML 响应（200 OK）</h3>
+    <div class="card">
+<pre><code>HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+Content-Length: 138
+Cache-Control: max-age=3600
+
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;title&gt;首页&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;&lt;h1&gt;Hello World&lt;/h1&gt;&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </div>
+
+    <h3>4.3 重定向响应（302 Found）</h3>
+    <div class="card">
+<pre><code>HTTP/1.1 302 Found
+Location: https://www.example.com/new-login
+Content-Type: text/html; charset=utf-8
+Content-Length: 0</code></pre>
+        <div class="note">
+            重定向响应通常没有响应体，客户端根据 <code>Location</code> 头自动跳转。
+        </div>
+    </div>
+
+    <h3>4.4 客户端错误响应（404 Not Found）</h3>
+    <div class="card">
+<pre><code>HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+Content-Length: 46
+
+{
+  "code": 404,
+  "message": "Resource not found"
+}</code></pre>
+    </div>
+
+    <h3>4.5 服务端错误响应（500 Internal Server Error）</h3>
+    <div class="card">
+<pre><code>HTTP/1.1 500 Internal Server Error
+Content-Type: application/json; charset=utf-8
+Content-Length: 52
+
+{
+  "code": 500,
+  "message": "Internal server error"
+}</code></pre>
+    </div>
+
+    <h3>4.6 文件下载响应</h3>
+    <div class="card">
+<pre><code>HTTP/1.1 200 OK
+Content-Type: application/octet-stream
+Content-Disposition: attachment; filename="report.pdf"
+Content-Length: 1048576
+
+&lt;二进制文件内容...&gt;</code></pre>
+        <div class="warn">
+            <code>Content-Disposition: attachment</code> 会触发浏览器下载，而不是直接打开。
+        </div>
+    </div>
+
+    <h3>4.7 SSE 流式响应（AI / 实时推送）</h3>
+    <div class="card">
+<pre><code>HTTP/1.1 200 OK
+Content-Type: text/event-stream; charset=utf-8
+Cache-Control: no-cache
+Connection: keep-alive
+
+data: {"token":"Hello"}
+
+data: {"token":" World"}
+
+data: [DONE]</code></pre>
+    </div>
+
+    <!-- 5. 常见响应头 -->
+    <h2>5. 常见响应头字段</h2>
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>响应头</th>
+                    <th>说明</th>
+                    <th>示例值</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>Content-Type</code></td>
+                    <td>响应体的 MIME 类型及编码</td>
+                    <td><code>application/json; charset=utf-8</code></td>
+                </tr>
+                <tr>
+                    <td><code>Content-Length</code></td>
+                    <td>响应体字节长度</td>
+                    <td><code>1024</code></td>
+                </tr>
+                <tr>
+                    <td><code>Content-Encoding</code></td>
+                    <td>响应体压缩方式</td>
+                    <td><code>gzip</code> / <code>br</code></td>
+                </tr>
+                <tr>
+                    <td><code>Content-Disposition</code></td>
+                    <td>控制文件内联显示或下载</td>
+                    <td><code>attachment; filename="a.pdf"</code></td>
+                </tr>
+                <tr>
+                    <td><code>Location</code></td>
+                    <td>重定向目标地址</td>
+                    <td><code>https://example.com/login</code></td>
+                </tr>
+                <tr>
+                    <td><code>Set-Cookie</code></td>
+                    <td>服务端向客户端设置 Cookie</td>
+                    <td><code>sessionid=abc; HttpOnly; Path=/</code></td>
+                </tr>
+                <tr>
+                    <td><code>Cache-Control</code></td>
+                    <td>缓存策略</td>
+                    <td><code>no-cache</code> / <code>max-age=3600</code></td>
+                </tr>
+                <tr>
+                    <td><code>ETag</code></td>
+                    <td>资源版本标识，用于缓存校验</td>
+                    <td><code>"686897696a7c876b7e"</code></td>
+                </tr>
+                <tr>
+                    <td><code>Access-Control-Allow-Origin</code></td>
+                    <td>CORS 跨域允许来源</td>
+                    <td><code>*</code> 或指定域名</td>
+                </tr>
+                <tr>
+                    <td><code>WWW-Authenticate</code></td>
+                    <td>401 时提示认证方式</td>
+                    <td><code>Bearer realm="api"</code></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 6. 前端处理响应示例 -->
+    <h2>6. 前端如何读取响应数据（fetch 示例）</h2>
+    <div class="card">
+<pre><code>fetch('/api/users/1001')
+  .then(response =&gt; {
+    console.log(response.status);        // 200
+    console.log(response.headers.get('Content-Type'));
+
+    if (!response.ok) {
+      throw new Error('HTTP error: ' + response.status);
+    }
+    return response.json();              // 解析 JSON 响应体
+  })
+  .then(data =&gt; {
+    console.log(data.name);              // 张三
+  })
+  .catch(err =&gt; console.error(err));</code></pre>
+
+        <div class="note">
+            根据 <code>Content-Type</code> 选择合适的解析方式：
+            <code>response.json()</code>、<code>response.text()</code>、
+            <code>response.blob()</code>、<code>response.arrayBuffer()</code>。
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
+<h2>Web服务器 Tomcat</h2>
+
+web服务器是一个应该程序（软件），对HTTP协议的操作进行封装，使得程序员不必直接对协议进行操作，让Web开发更加便捷。主要功能是“提供网上信息浏览服务”。
