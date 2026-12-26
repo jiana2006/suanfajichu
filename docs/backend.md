@@ -1186,3 +1186,44 @@ SQL注入是通过操作输入来修改事先定义好的SQL语句，用以达�
 提升系统响应速度
 
 避免数据库连接遗漏
+
+数据库连接池实现
+
+标准接口：DataSource
+
+官方提供的数据库连接池标准接口，由第三方组织实现此接口。
+
+功能：获取连接
+
+Connection getConnection()
+
+常见的数据库连接池：
+
+1. HikariCP
+
+2. C3P0
+
+3. DBCP
+
+4. Tomcat JDBC Pool
+
+5. Druid
+
+Druid（德鲁伊）：
+
+Druid是一个基于Java的数据库连接池，由阿里巴巴开发。
+是一个功能强大、性能优异的数据库连接池。
+
+<h2>Maven</h2>
+
+Maven是一个基于Java的项目构建工具，用于管理Java项目的构建、依赖管理和项目文档。
+
+提供了一套标准化的项目结构
+
+提供了一套标准化的构建流程
+
+提供了一套依赖管理机制
+
+
+<div style="text-align:center;">
+<img src="../assets/gif/Maven.png" style="width:280px; max-width:100%;" alt="Maven项目结构"></div>
