@@ -18,7 +18,7 @@ hide:
         <img src="../assets/gif/牛牛1.jpg" alt="Python" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block; border-radius: 8px;">
       </div>
       <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">Python</h3>
-      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;">基础语法与简单排序</p>
+      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;"></p>
     </a>
 
     <!-- C 语言 -->
@@ -27,7 +27,7 @@ hide:
         <img src="../assets/gif/牛牛2.jpg" alt="C 语言" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block; border-radius: 8px;">
       </div>
       <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">C 语言</h3>
-      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;">基础语法与简单排序</p>
+      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;"></p>
     </a>
 
     <!-- C++ -->
@@ -36,7 +36,7 @@ hide:
         <img src="../assets/gif/牛牛3.jpg" alt="C++ 语言" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block; border-radius: 8px;">
       </div>
       <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">C++ 语言</h3>
-      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;">基础语法与简单排序</p>
+      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;"></p>
     </a>
 
     <!-- Java -->
@@ -45,7 +45,7 @@ hide:
         <img src="../assets/gif/牛牛4.jpg" alt="Java" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block; border-radius: 8px;">
       </div>
       <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">Java</h3>
-      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;">基础语法与简单排序</p>
+      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;"></p>
     </a>
 
     <!-- C# -->
@@ -54,7 +54,7 @@ hide:
         <img src="../assets/gif/牛牛5.jpg" alt="C#" style="width: 2.5rem; height: 2.5rem; object-fit: cover; display: block; border-radius: 8px;">
       </div>
       <h3 style="margin: 0; color: var(--md-primary-fg-color); font-size: 1.1rem;">C#</h3>
-      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;">基础语法与简单排序</p>
+      <p style="color: var(--md-default-fg-color--light); font-size: 0.85rem; margin-top: 0.5rem;"></p>
     </a>
 
   </div> 
