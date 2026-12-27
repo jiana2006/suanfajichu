@@ -5,7 +5,9 @@ hide:
   - footer
 ---
 
-# o.O欢迎来到喵喵基础算法O.o
+<div align="center">
+  <h1 style="display: inline-block; margin-left: auto; margin-right: auto;">o.O欢迎来到喵喵基础算法O.o</h1>
+</div>
 
 <div align="center">
   <img src="https://count.getloli.com/get/@jiana2006?theme=gelbooru" alt="访客计数">

@@ -1427,6 +1427,15 @@ img.fish-icon:hover { transform: scale(1.18) rotate(-8deg); }
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: .9; transform: translateY(0); }
 }
+/* 站内跳转时用快版：约 0.63s 拼完 */
+#mm-loader.is-quick .mm-loader__blocks span {
+  animation-duration: .42s;
+  animation-delay: calc(var(--i) * 26ms);
+}
+#mm-loader.is-quick .mm-loader__text {
+  animation-duration: .32s;
+  animation-delay: .18s;
+}
 
 [data-md-color-scheme="slate"] #mm-loader {
   background:

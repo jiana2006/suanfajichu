@@ -850,45 +850,48 @@
       document.body.appendChild(loader);
     }
 
-    let hideTimer = null, goneTimer = null, shownAt = 0, active = false;
+    let hideTimer = null, goneTimer = null, fallbackTimer = null;
+    let shownAt = 0, active = false, phase = null;
 
-    function show() {
+    function show(quick, kind) {
       clearTimeout(hideTimer);
       clearTimeout(goneTimer);
+      clearTimeout(fallbackTimer);
+      phase = kind;
       loader.classList.remove('is-hiding', 'is-gone', 'is-active');
+      loader.classList.toggle('is-quick', !!quick);
       void loader.offsetWidth; // 强制回流，重播拼合动画
       loader.classList.add('is-active');
       shownAt = performance.now();
       active = true;
+      // 兜底：万一 load / document$ 没来，最多 3.2s 也要收起
+      fallbackTimer = setTimeout(() => {
+        if (active) { loader.classList.add('is-hiding'); active = false; }
+      }, 3200);
     }
 
-    function scheduleHide(minMs) {
+    function markReady(minMs) {
       if (!active) return;
       const wait = Math.max(0, minMs - (performance.now() - shownAt));
       clearTimeout(hideTimer);
       hideTimer = setTimeout(() => {
+        if (!active) return;
+        clearTimeout(fallbackTimer);
         loader.classList.add('is-hiding');
         active = false;
         goneTimer = setTimeout(() => loader.classList.add('is-gone'), 480);
       }, wait);
     }
 
-    // 首次加载：等页面 load 后至少显示 900ms，让 9 块积木拼完
-    show();
-    let navigating = false;
-    let navTimer = null;
-    let initFallback = setTimeout(() => { if (!navigating) scheduleHide(0); }, 3200);
-    if (document.readyState === 'complete') {
-      clearTimeout(initFallback);
-      scheduleHide(900);
-    } else {
-      window.addEventListener('load', () => {
-        clearTimeout(initFallback);
-        if (!navigating) scheduleHide(900);
-      }, { once: true });
-    }
+    // 首次加载：DOM 就绪后至少显示 1000ms，让 9 块积木拼完
+    // （不等 window.load —— CDN 字体/脚本慢时 load 会拖很久，动画拼完就干等着）
+    show(false, 'init');
+    const onInitReady = () => { if (phase === 'init') markReady(1000); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onInitReady, { once: true });
+    else onInitReady();
 
-    // 站内跳转（navigation.instant）时再播一次；延迟 140ms 避免瞬间切换闪一下
+    // 站内跳转（navigation.instant）：点击立刻显示，内容就绪后再收起
+    // 不能延迟显示：prefetch 下 140ms 时页面早切完了，document$ 不会再来，只能等 3.2s 兜底 → 卡住
     document.addEventListener('click', (e) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target.closest && e.target.closest('a[href]');
@@ -898,21 +901,13 @@
       try { url = new URL(a.getAttribute('href'), location.href); } catch (_) { return; }
       if (url.origin !== location.origin) return;
       if (url.pathname === location.pathname && url.search === location.search) return;
-      clearTimeout(navTimer);
-      navTimer = setTimeout(() => {
-        navigating = true;
-        show();
-        scheduleHide(2400); // 兜底
-      }, 140);
+      show(true, 'nav');
     }, true);
 
+    // 新页面内容替换完成后收起
     if (typeof document$ !== 'undefined' && document$.subscribe) {
       document$.subscribe(() => {
-        clearTimeout(navTimer);
-        if (navigating) {
-          navigating = false;
-          scheduleHide(460);
-        }
+        if (active && phase === 'nav') markReady(700);
       });
     }
   }
