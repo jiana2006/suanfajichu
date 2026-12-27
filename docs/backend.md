@@ -2179,3 +2179,10 @@ data: [DONE]</code></pre>
 <h2>Web服务器 Tomcat</h2>
 
 web服务器是一个应该程序（软件），对HTTP协议的操作进行封装，使得程序员不必直接对协议进行操作，让Web开发更加便捷。主要功能是“提供网上信息浏览服务”。
+
+tomcat : 是Apache软件基金会的一个核心项目，是一个开源免费的轻量级的Web服务器。支持Java Servlet、JSP、EL，少量JavaEE规范等技术。
+
+JavaEE：JavaEnterprise Edition，Java企业版。指Java企业级开发的技术总和。包含13项技术规范:JDBC、JNDI、EJB、RMI、JSP、Servlet、XML、JMS、JavaIDL、JTS、JTA、Java Mail、JAF
+
+Tomcat : 也被称为Web容器、Servlet容器。Servlet需要依赖于Tomcat才能运行。
+
