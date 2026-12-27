@@ -824,5 +824,101 @@
     });
   }
 
+  // ==================== 14. 积木拼合加载动画 ====================
+  function initBlockLoader() {
+    // 模板里已有静态标记（防闪烁）就直接接管，否则创建
+    let loader = document.getElementById('mm-loader');
+    if (!loader) {
+      const COLORS = ['#0d9488', '#5eead4', '#38bdf8',
+                      '#5eead4', '#f472b6', '#5eead4',
+                      '#38bdf8', '#5eead4', '#0d9488'];
+      const cells = [];
+      for (let i = 0; i < 9; i++) {
+        const row = Math.floor(i / 3) - 1;
+        const col = (i % 3) - 1;
+        const dx = col * 96;
+        const dy = row * 96;
+        const rot = (i % 2 ? 1 : -1) * (35 + (i * 13) % 40);
+        cells.push('<span style="--i:' + i + ';--c:' + COLORS[i] + ';--dx:' + dx +
+                   'px;--dy:' + dy + 'px;--rot:' + rot + 'deg"></span>');
+      }
+      loader = document.createElement('div');
+      loader.id = 'mm-loader';
+      loader.setAttribute('aria-hidden', 'true');
+      loader.innerHTML = '<div class="mm-loader__blocks">' + cells.join('') + '</div>' +
+                         '<div class="mm-loader__text">加载中</div>';
+      document.body.appendChild(loader);
+    }
+
+    let hideTimer = null, goneTimer = null, shownAt = 0, active = false;
+
+    function show() {
+      clearTimeout(hideTimer);
+      clearTimeout(goneTimer);
+      loader.classList.remove('is-hiding', 'is-gone', 'is-active');
+      void loader.offsetWidth; // 强制回流，重播拼合动画
+      loader.classList.add('is-active');
+      shownAt = performance.now();
+      active = true;
+    }
+
+    function scheduleHide(minMs) {
+      if (!active) return;
+      const wait = Math.max(0, minMs - (performance.now() - shownAt));
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        loader.classList.add('is-hiding');
+        active = false;
+        goneTimer = setTimeout(() => loader.classList.add('is-gone'), 480);
+      }, wait);
+    }
+
+    // 首次加载：等页面 load 后至少显示 900ms，让 9 块积木拼完
+    show();
+    let navigating = false;
+    let navTimer = null;
+    let initFallback = setTimeout(() => { if (!navigating) scheduleHide(0); }, 3200);
+    if (document.readyState === 'complete') {
+      clearTimeout(initFallback);
+      scheduleHide(900);
+    } else {
+      window.addEventListener('load', () => {
+        clearTimeout(initFallback);
+        if (!navigating) scheduleHide(900);
+      }, { once: true });
+    }
+
+    // 站内跳转（navigation.instant）时再播一次；延迟 140ms 避免瞬间切换闪一下
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+      let url;
+      try { url = new URL(a.getAttribute('href'), location.href); } catch (_) { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+      clearTimeout(navTimer);
+      navTimer = setTimeout(() => {
+        navigating = true;
+        show();
+        scheduleHide(2400); // 兜底
+      }, 140);
+    }, true);
+
+    if (typeof document$ !== 'undefined' && document$.subscribe) {
+      document$.subscribe(() => {
+        clearTimeout(navTimer);
+        if (navigating) {
+          navigating = false;
+          scheduleHide(460);
+        }
+      });
+    }
+  }
+
+  if (document.body) initBlockLoader();
+  else document.addEventListener('DOMContentLoaded', initBlockLoader);
+
 
 })(); // 🌟 正确的闭包

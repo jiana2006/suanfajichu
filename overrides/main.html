@@ -15,6 +15,25 @@
 #}
 {% extends "base.html" %}
 
+{# 积木拼合加载层：直接写进 HTML，先于脚本渲染，避免页面闪一下 #}
+{% block header %}
+  <div id="mm-loader" aria-hidden="true">
+    <div class="mm-loader__blocks">
+      <span style="--i:0;--c:#0d9488;--dx:-96px;--dy:-96px;--rot:-35deg"></span>
+      <span style="--i:1;--c:#5eead4;--dx:0px;--dy:-96px;--rot:48deg"></span>
+      <span style="--i:2;--c:#38bdf8;--dx:96px;--dy:-96px;--rot:-61deg"></span>
+      <span style="--i:3;--c:#5eead4;--dx:-96px;--dy:0px;--rot:74deg"></span>
+      <span style="--i:4;--c:#f472b6;--dx:0px;--dy:0px;--rot:-47deg"></span>
+      <span style="--i:5;--c:#5eead4;--dx:96px;--dy:0px;--rot:60deg"></span>
+      <span style="--i:6;--c:#38bdf8;--dx:-96px;--dy:96px;--rot:-73deg"></span>
+      <span style="--i:7;--c:#5eead4;--dx:0px;--dy:96px;--rot:46deg"></span>
+      <span style="--i:8;--c:#0d9488;--dx:96px;--dy:96px;--rot:-59deg"></span>
+    </div>
+    <div class="mm-loader__text">加载中</div>
+  </div>
+  {{ super() }}
+{% endblock %}
+
 {% block content %}
   {{ super() }}
 

@@ -1361,3 +1361,78 @@ img.fish-icon:hover { transform: scale(1.18) rotate(-8deg); }
     background-attachment: scroll !important;
   }
 }
+
+/* ===================== 16. 积木拼合加载动画 ===================== */
+#mm-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000000; /* 压过信封开机动画 (999999) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(13, 148, 136, .10), transparent 58%),
+    var(--md-default-bg-color, #f2fbf5);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .42s ease, visibility .42s ease;
+}
+#mm-loader.is-hiding {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#mm-loader.is-gone { display: none; }
+
+.mm-loader__blocks {
+  --mm-block: clamp(26px, 7vw, 38px);
+  display: grid;
+  grid-template-columns: repeat(3, var(--mm-block));
+  grid-template-rows: repeat(3, var(--mm-block));
+  gap: 7px;
+}
+.mm-loader__blocks span {
+  display: block;
+  width: var(--mm-block);
+  height: var(--mm-block);
+  border-radius: 9px;
+  background: var(--c, #0d9488);
+  opacity: 0;
+  transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rot, 0deg)) scale(.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 8px rgba(13, 148, 136, .18);
+}
+#mm-loader.is-active .mm-loader__blocks span {
+  animation: mm-block-in .62s cubic-bezier(.22, 1.3, .36, 1) both;
+  animation-delay: calc(var(--i) * 42ms);
+}
+@keyframes mm-block-in {
+  0%   { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--rot, 0deg)) scale(.25); }
+  55%  { opacity: 1; }
+  100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+
+.mm-loader__text {
+  font-size: .82rem;
+  letter-spacing: .22em;
+  padding-left: .22em;
+  color: var(--md-default-fg-color--light, #64748b);
+  opacity: 0;
+}
+#mm-loader.is-active .mm-loader__text {
+  animation: mm-text-in .5s ease .4s both;
+}
+@keyframes mm-text-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: .9; transform: translateY(0); }
+}
+
+[data-md-color-scheme="slate"] #mm-loader {
+  background:
+    radial-gradient(circle at 50% 44%, rgba(94, 234, 212, .10), transparent 58%),
+    var(--md-default-bg-color, #1a231b);
+}
+[data-md-color-scheme="slate"] .mm-loader__blocks span {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 3px 10px rgba(0, 0, 0, .38);
+}

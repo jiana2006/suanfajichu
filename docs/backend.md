@@ -2186,3 +2186,5 @@ JavaEE：JavaEnterprise Edition，Java企业版。指Java企业级开发的技�
 
 Tomcat : 也被称为Web容器、Servlet容器。Servlet需要依赖于Tomcat才能运行。
 
+<div style="text-align:center;">
+<img src="../assets/gif/Mavenweb.png" style="width:280px; max-width:100%;" alt="Mavenweb.png"></div>
