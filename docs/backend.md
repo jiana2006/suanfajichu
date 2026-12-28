@@ -1293,3 +1293,99 @@ Tomcat : 也被称为Web容器、Servlet容器。Servlet需要依赖于Tomcat才
 
 <div style="text-align:center;">
 <img src="assets/gif/javaweb.png" style="width:280px; max-width:100%;" alt="javaweb.png"></div>
+
+
+
+<h2>Servlet</h2>
+
+Servlet是Java提供的一门动态web资源开发技术
+
+Servlet快速入门
+
+1.创建web项目，导入Servlet依赖坐标
+```
+<dependency>
+  <groupId>javax.servlet</groupId>
+  <artifactId>javax.servlet-api</artifactId>
+  <version>4.0.1</version>
+  <scope>provided</scope>
+</dependency>
+
+```
+
+2.创建：定义一个类，实现Servlet接口，并重写接口中的所有方法，并在service方法中输入一句话
+
+```
+public class ServletDemo1 implements Servlet {
+    public void service(){}
+}
+```
+
+3.配置：在类上使用@WebServlet注解，配置该Servlet的访问路径
+
+```
+@WebServlet("/demo1")
+public class ServletDemo1 implements Servlet {
+
+}
+```
+
+4.访问：启动Tomcat，浏览器输入URL访问该Servlet
+
+```
+http://localhost:8080/web-demo/demo1
+
+```
+
+<h2>Servlet urlPattern配置</h2>
+
+Servlet要想被访问，必须配置器访问路径（urlPattern）
+
+1.一个Servlet，可以配置多个urlPattern
+
+```
+@webServlet(urlPatterns = {"/demo1","/demo2"})
+```
+
+2.urlPattern配置规则
+
+1.精确匹配
+
+```
+配置路径： @web
+```
+
+2.目录匹配
+
+3.扩展匹配
+
+4.任意匹配
+
+
+<h2>XML配置方式编写Servlet</h2>
+
+Servlet从3.0版本之后开始支持使用注解配置，3.0版本前只支持XML配置文件的配置方式
+
+步骤：
+
+1.编写Servlet类
+
+2.在web.xml文件中配置Servlet
+
+
+```
+<servlet>
+  <servlet-name>demo5</servlet-name>
+  <servlet-class>com.itheima.web.servlet.ServletDemo5</servlet-class>
+</servlet>
+
+<servlet-mapping>
+  <servlet-name>demo5</servlet-name>
+  <url-pattern>/demo5</url-pattern>
+</servlet-mapping>
+
+```
+
+<h2>Request(请求) & Response(响应)</h2>
+
+
