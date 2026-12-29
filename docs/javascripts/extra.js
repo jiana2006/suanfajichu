@@ -123,38 +123,60 @@
   waitForSakana(25);
 
   // ==================== 3. 智能文章页优化 ====================
+  function createBackButton() {
+    const wrap = document.createElement('div');
+    wrap.className = 'mm-back-wrap';
+    wrap.innerHTML = `<a href="${BASE}/" class="back-btn" id="mm-back-btn">← 返回上一页</a>`;
+    const backBtn = wrap.querySelector('.back-btn');
+    backBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      let prev = '';
+      try { prev = sessionStorage.getItem('mm_last_path') || ''; } catch (err) {}
+      // 优先回到站内上一页；没有站内上一页时退回浏览器历史；都没有就回首页
+      if ((prev && prev !== location.pathname) || window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = BASE + '/';
+      }
+    });
+    return wrap;
+  }
+
   function initArticlePage() {
     if (document.querySelector('.not-found-container')) return;
 
     const path = window.location.pathname;
     const isHome = path === '/' || path.endsWith('/suanfajichu/') || path.endsWith('/index.html');
-    
-    const isSelectionPage = 
-      path.includes('/basic-algo/') || 
-      path.includes('/basic-lang/') || 
-      path.includes('/math-skills/') || 
+    const is404 = path.includes('/404/') || path.includes('/404.html');
+
+    const isSelectionPage =
+      path.includes('/basic-algo/') ||
+      path.includes('/basic-lang/') ||
+      path.includes('/math-skills/') ||
       path.includes('/core-algo/') ||
-      path.includes('/route-plan/') || 
-      path.includes('/learning-tools/') || 
-      path.includes('/404/') || 
-      path.includes('/404.html');
-      
+      path.includes('/route-plan/') ||
+      path.includes('/learning-tools/') ||
+      is404;
+
     const isNotArticle = isHome || isSelectionPage;
+    const article = document.querySelector('.md-content__inner');
+    document.querySelectorAll('.mm-back-wrap').forEach(el => el.remove());
 
-    if (!isNotArticle) {
-      document.body.classList.add('article-page');
-      const article = document.querySelector('.md-content__inner');
-      const existingBackBtn = document.querySelector('.back-btn');
-      if (existingBackBtn) existingBackBtn.remove();
-
-      if (article) {
-        const backBtnHtml = `<div style="margin-bottom: 2rem;"><a href="${BASE}/" class="back-btn">← 返回首页</a></div>`;
-        article.insertAdjacentHTML('afterbegin', backBtnHtml);
-      }
-    } else {
+    if (!article || isHome || is404) {
       document.body.classList.remove('article-page');
-      const existingBackBtn = document.querySelector('.back-btn');
-      if (existingBackBtn) existingBackBtn.remove();
+      return;
+    }
+
+    if (isNotArticle) {
+      // 选择页：保持居中大标题布局，返回按钮悬浮在左上角
+      document.body.classList.remove('article-page');
+      const wrap = createBackButton();
+      wrap.classList.add('mm-back-wrap--float');
+      article.appendChild(wrap);
+    } else {
+      // 文章页：返回按钮放在正文顶部
+      document.body.classList.add('article-page');
+      article.insertBefore(createBackButton(), article.firstChild);
     }
   }
 
@@ -737,6 +759,9 @@
     initCollapsibleCodeBlocks();
     initUserNotes();
     initThemePicker();
+    initDayNight();
+    // 记录当前页面路径，供下一页的「返回上一页」判断站内来源
+    try { sessionStorage.setItem('mm_last_path', location.pathname); } catch (e) {}
   }
 
   if (typeof document$ !== 'undefined') {
@@ -822,6 +847,72 @@
         dropdown.classList.remove('show');
       };
     });
+  }
+
+  // ==================== 13.5 一键昼夜切换开关 ====================
+  function initDayNight() {
+    const headerOption = document.querySelector('.md-header__option');
+    if (!headerOption) return;
+    if (document.getElementById('mm-daynight')) return;
+
+    // Material 的 palette 是两个 radio input：default(浅) / slate(深)
+    const inputs = headerOption.querySelectorAll('input.md-option');
+    if (inputs.length < 2) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'mm-daynight';
+    btn.className = 'mm-daynight';
+    btn.title = '切换昼夜模式';
+    btn.setAttribute('role', 'switch');
+    btn.setAttribute('aria-label', '切换昼夜模式');
+    btn.innerHTML = `
+      <span class="mm-daynight__knob">
+        <svg class="mm-daynight__sun" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <g stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none">
+            <line x1="12" y1="1.5" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22.5"/>
+            <line x1="1.5" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22.5" y2="12"/>
+            <line x1="4.6" y1="4.6" x2="6.4" y2="6.4"/><line x1="17.6" y1="17.6" x2="19.4" y2="19.4"/>
+            <line x1="4.6" y1="19.4" x2="6.4" y2="17.6"/><line x1="17.6" y1="6.4" x2="19.4" y2="4.6"/>
+          </g>
+        </svg>
+        <svg class="mm-daynight__moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </span>
+    `;
+
+    // 插到调色盘按钮右边（都在 input 之前，不能插到 input 和 label 之间，Material 靠 nextElementSibling 找 label）
+    const picker = document.getElementById('theme-picker-btn');
+    if (picker && picker.parentNode === headerOption) {
+      headerOption.insertBefore(btn, picker.nextSibling);
+    } else {
+      headerOption.insertBefore(btn, headerOption.firstChild);
+    }
+
+    const applyState = () => {
+      const dark = document.body.getAttribute('data-md-color-scheme') === 'slate';
+      btn.setAttribute('aria-checked', dark ? 'true' : 'false');
+    };
+
+    btn.addEventListener('click', () => {
+      const dark = document.body.getAttribute('data-md-color-scheme') === 'slate';
+      const targetScheme = dark ? 'default' : 'slate';
+      const target = Array.from(inputs).find(i => i.getAttribute('data-md-color-scheme') === targetScheme);
+      if (!target) return;
+      // 交给 Material 自己的 change 监听：更新 body 属性 + 本地存储
+      target.checked = true;
+      target.dispatchEvent(new Event('change', { bubbles: true }));
+      applyState();
+    });
+
+    // 系统主题变化或其它地方改了 scheme 时同步 aria
+    new MutationObserver(applyState).observe(document.body, {
+      attributes: true,
+      attributeFilter: ['data-md-color-scheme']
+    });
+    applyState();
   }
 
   // ==================== 14. 积木拼合加载动画 ====================

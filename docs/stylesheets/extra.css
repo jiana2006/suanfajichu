@@ -477,6 +477,25 @@ body.article-page .md-sidebar--secondary { display: none !important; }
 body.article-page .md-main__inner { display: block !important; }
 body.article-page .md-content { max-width: 900px !important; margin: 0 auto !important; }
 
+.mm-back-wrap { margin-bottom: 2rem; }
+/* 选择页用的悬浮返回按钮：不挤占居中的 hero 布局 */
+.mm-back-wrap--float {
+  position: fixed;
+  top: 100px;
+  left: 28px;
+  z-index: 50;
+  margin-bottom: 0;
+}
+.mm-back-wrap--float .back-btn {
+  background-color: var(--md-default-bg-color, #fff);
+  border-color: rgba(0, 128, 128, .25);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+}
+@media (max-width: 768px) {
+  .mm-back-wrap--float { top: 86px; left: 12px; }
+  .mm-back-wrap--float .back-btn { padding: .4rem .9rem; font-size: .82rem; }
+}
+
 .back-btn {
   display: inline-flex;
   align-items: center;
@@ -1444,4 +1463,111 @@ img.fish-icon:hover { transform: scale(1.18) rotate(-8deg); }
 }
 [data-md-color-scheme="slate"] .mm-loader__blocks span {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 3px 10px rgba(0, 0, 0, .38);
+}
+
+/* ===================== 17. 一键昼夜切换开关 ===================== */
+/* 隐藏 Material 自带的暗亮图标，只留我们的拨动开关 */
+.md-header__option > label.md-header__button { display: none !important; }
+/* 页眉右侧所有控件垂直居中（之前 form 默认 stretch，导致开关顶在 form 顶部） */
+.md-header__option {
+  align-items: center !important;
+  gap: 2px;
+}
+#theme-picker-btn {
+  margin: 0 2px !important;
+  border-radius: 50%;
+  transition: background .2s ease, transform .2s ease;
+}
+#theme-picker-btn:hover {
+  background: rgba(13, 148, 136, .12);
+  transform: scale(1.06);
+}
+
+#mm-daynight {
+  --mm-dn-w: 46px;
+  --mm-dn-h: 24px;
+  --mm-dn-k: 18px;
+  --mm-dn-gap: 3px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: var(--mm-dn-w);
+  height: var(--mm-dn-h);
+  margin: 0 4px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background: linear-gradient(135deg, #fbbf24 0%, #fb923c 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), 0 2px 7px rgba(251, 146, 60, .38);
+  transition: background .35s ease, box-shadow .35s ease, transform .2s ease, filter .2s ease;
+}
+body[data-md-color-scheme="slate"] #mm-daynight {
+  background:
+    radial-gradient(circle at 22% 30%, rgba(255, 255, 255, .9) 1px, transparent 1.5px),
+    radial-gradient(circle at 42% 72%, rgba(255, 255, 255, .55) 1px, transparent 1.5px),
+    linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 2px 8px rgba(15, 23, 42, .42);
+}
+#mm-daynight:hover { transform: scale(1.06); filter: brightness(1.05); }
+#mm-daynight:active { transform: scale(.94); }
+#mm-daynight:focus-visible {
+  outline: 2px solid var(--mm-accent, #0d9488);
+  outline-offset: 2px;
+}
+
+#mm-daynight .mm-daynight__knob {
+  position: absolute;
+  top: var(--mm-dn-gap);
+  left: var(--mm-dn-gap);
+  width: var(--mm-dn-k);
+  height: var(--mm-dn-k);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .28), inset 0 -1px 1px rgba(0, 0, 0, .06);
+  transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), background .35s ease;
+}
+body[data-md-color-scheme="slate"] #mm-daynight .mm-daynight__knob {
+  transform: translateX(calc(var(--mm-dn-w) - var(--mm-dn-k) - 2 * var(--mm-dn-gap)));
+  background: #eef2ff;
+}
+
+#mm-daynight .mm-daynight__knob svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  transition: opacity .3s ease, transform .35s ease;
+}
+#mm-daynight .mm-daynight__sun {
+  color: #f59e0b;
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+#mm-daynight .mm-daynight__moon {
+  color: #4338ca;
+  opacity: 0;
+  transform: rotate(-90deg) scale(.5);
+}
+body[data-md-color-scheme="slate"] #mm-daynight .mm-daynight__sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(.5);
+}
+body[data-md-color-scheme="slate"] #mm-daynight .mm-daynight__moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+@media (max-width: 768px) {
+  #mm-daynight {
+    --mm-dn-w: 42px;
+    --mm-dn-h: 22px;
+    --mm-dn-k: 16px;
+    --mm-dn-gap: 3px;
+  }
+  #mm-daynight .mm-daynight__knob svg { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
 }
